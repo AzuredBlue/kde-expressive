@@ -57,7 +57,7 @@ elif [[ -e $profile ]]; then
 fi
 
 rm -rf "$data/union/styles/tonal" "$data/plasma/desktoptheme/tonal" "$data/kwin/decorations/kwin4_decoration_tonal" \
-    "$data"/themes/Tonal{Dark,Light} "$data/icons/tonal"
+    "$data"/themes/Tonal{Dark,Light} "$data/icons/tonal" "$data/tonal"
 rm -f "$data"/color-schemes/Tonal{Dark,Light}.colors "$data"/org.kde.syntax-highlighting/themes/tonal-{dark,light}.theme \
     "$data/konsole/Tonal.colorscheme" "$config/gtk-4.0/tonal.css"
 echo "Done. Reopen your apps. You can delete this folder now."

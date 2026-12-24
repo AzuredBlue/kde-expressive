@@ -46,7 +46,7 @@ If you move the folder or change how Node.js is installed, run `./install.sh` ag
 
 | Right away | After reopening the app |
 |---|---|
-| KDE apps, titlebars, panel | GTK apps, code colors in Kate, the terminal |
+| KDE apps, titlebars, panel | GTK apps, code colors in Kate, Konsole |
 
 Tonal follows the wallpaper of the main screen, and only while its own color scheme is active.
 Installing it clears a custom accent color, which would replace the one from your wallpaper.
@@ -60,6 +60,17 @@ Installing it clears a custom accent color, which would replace the one from you
 Folders take the wallpaper's color. All other icons still come from the ones you use, such as Papirus or Breeze.
 It only adds a small icon theme of its own, and `./uninstall.sh` removes it again.
 To use other icons underneath, choose them in System Settings and run it again. GTK apps show the folders in violet.
+
+## Colors for your other apps
+
+Tonal writes its colors to `~/.local/share/tonal/` on every wallpaper change:
+
+| File | For |
+|---|---|
+| `kitty.conf` | The kitty terminal. Add `include ${HOME}/.local/share/tonal/kitty.conf` to your `kitty.conf`, and open windows follow too |
+| `colors.json` | Everything else: every Material color by name, such as `primary` and `surface`, and the 16 `terminal` colors |
+
+For example, `jq -r .primary ~/.local/share/tonal/colors.json` prints the accent color.
 
 ## Your own color
 
