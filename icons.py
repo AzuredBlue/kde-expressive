@@ -38,9 +38,10 @@ SVG = """<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64">
  <path class="ColorScheme-Accent" fill="currentColor" d="{back}"/>
  <path fill-opacity="0.3" d="{back}"/>
  <rect class="ColorScheme-Accent" fill="currentColor" x="4" y="20" width="56" height="36" rx="8"/>
- <path class="ColorScheme-HighlightedText" fill="currentColor" transform="translate(21.2 27.2) scale(0.9)" d="{symbol}"/>
+ <path class="ColorScheme-HighlightedText" fill="currentColor" transform="{place}" d="{symbol}"/>
 </svg>
 """
+PLACES = {"places": "translate(21.2 27.2) scale(0.9)", "small": "translate(16.4 22.4) scale(1.3)"}  # bigger symbols in small icons
 BACK = "M12 8H23C25 8 26.6 8.8 28 10.2L31.8 14H52A8 8 0 0 1 60 22V40H4V16A8 8 0 0 1 12 8Z"
 
 theme = Path(os.environ.get("XDG_DATA_HOME") or Path.home() / ".local/share") / "icons/tonal"
@@ -59,24 +60,32 @@ def base():
 
 def main():
     inherits = base()
-    (theme / "places").mkdir(parents=True, exist_ok=True)
-    for names, symbol in SYMBOLS.items():
-        for name in names.split():
-            (theme / "places" / f"{name}.svg").write_text(SVG.format(back=BACK, symbol=symbol))
-    plain = SVG.format(back=BACK, symbol="")
-    for name, color in COLORS.items():
-        (theme / "places" / f"folder-{name}.svg").write_text(plain.replace("currentColor", color))
+    for folder, place in PLACES.items():
+        (theme / folder).mkdir(parents=True, exist_ok=True)
+        for names, symbol in SYMBOLS.items():
+            for name in names.split():
+                (theme / folder / f"{name}.svg").write_text(SVG.format(back=BACK, place=place, symbol=symbol))
+        plain = SVG.format(back=BACK, place=place, symbol="")
+        for name, color in COLORS.items():
+            (theme / folder / f"folder-{name}.svg").write_text(plain.replace("currentColor", color))
     (theme / "index.theme").write_text(f"""[Icon Theme]
 Name=Tonal
 Comment=Folders in the color of the wallpaper, on top of {inherits}
 Inherits={inherits},hicolor
 FollowsColorScheme=true
-Directories=places
+Directories=small,places
+
+[small]
+Context=Places
+Size=22
+MinSize=16
+MaxSize=24
+Type=Scalable
 
 [places]
 Context=Places
 Size=64
-MinSize=16
+MinSize=25
 MaxSize=512
 Type=Scalable
 """)
