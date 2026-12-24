@@ -297,7 +297,7 @@ def scroll_bar():
 def tab_bar():
     """A pill behind the tabs at the top of pop-ups, a rounded line for the others and for open pop-ups in the panel."""
     svg = Svg()
-    svg.frame("north-active-tab", 14, "Highlight", 0.4, margin=(6, 10), gap=4)
+    svg.frame("north-active-tab", 14, "Highlight", 0.3, margin=(6, 10), gap=4)
     svg.edge_line("south-active-tab", "top", "Highlight", margin=(10, 6))
     svg.edge_line("east-active-tab", "left", "Highlight", margin=(6, 5))
     svg.edge_line("west-active-tab", "right", "Highlight", margin=(6, 5))

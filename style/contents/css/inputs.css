@@ -51,6 +51,12 @@ textfield {
     }
 }
 
+combobox.editable,
+combobox.flat.editable {
+    padding-top: 6px;
+    padding-bottom: 6px;
+}
+
 combobox.editable > indicator {
     icon-color: var(--on-surface-variant);
 }

@@ -18,6 +18,7 @@
     --disabled-content: modify-color(var(--on-surface) set-alpha 0.5);
     /* The unfilled part of sliders and progress bars, and selections in unfocused views */
     --field: mix(var(--surface-container), var(--primary), 0.14);
+    --menu: mix(var(--surface-container-high), var(--primary), 0.08); /* QtWidgets draws no shadow, so the fill sets menus apart */
     --track: mix(var(--surface-container), var(--primary), 0.3);
     --focus-ring: 2px solid var(--secondary);
 

@@ -131,9 +131,9 @@ graphicsview itemviewitem:highlighted {
     background-color: var(--track);
 }
 
-/* Folder icons have the primary color themselves, so this one has to differ from it. */
+/* Folder icons have the primary color with a darker back, so this one is lighter than both. */
 tabwidget graphicsview itemviewitem:highlighted {
-    background-color: mix(var(--primary), var(--on-surface), 0.45);
+    background-color: mix(var(--primary), #ffffff, 0.3);
 }
 
 .inactive tabwidget graphicsview itemviewitem:highlighted {
@@ -142,7 +142,11 @@ tabwidget graphicsview itemviewitem:highlighted {
 
 graphicsview focusframe {
     border: 1px solid var(--outline);
-    border-radius: var(--shape-s);
+    border-radius: var(--shape-m);
+
+    &:highlighted {
+        border: none;
+    }
 }
 
 treeviewdelegate,
