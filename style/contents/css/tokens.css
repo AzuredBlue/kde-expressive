@@ -1,0 +1,46 @@
+/* Shape scale, state layers, and Breeze's own variables pointed at Material roles. */
+
+:root {
+    --shape-xs: 4px;
+    --shape-s: 8px;
+    --shape-m: 12px;
+    --shape-l: 16px;
+    --shape-xl: 20px;
+    --shape-full: 16px; /* half of the 32px control height */
+
+    /* State layers: in the accent color, because the text color looks grey on tinted surfaces */
+    --hover: 0.08;
+    --press: 0.1;
+
+    --state-hover: modify-color(var(--primary) set-alpha 0.12);
+    --state-press: modify-color(var(--primary) set-alpha 0.18);
+    --disabled-container: modify-color(var(--on-surface) set-alpha 0.06);
+    --disabled-content: modify-color(var(--on-surface) set-alpha 0.5);
+    /* The unfilled part of sliders and progress bars, and selections in unfocused views */
+    --field: mix(var(--surface-container), var(--primary), 0.14);
+    --track: mix(var(--surface-container), var(--primary), 0.3);
+    --focus-ring: 2px solid var(--secondary);
+
+    /* Breeze variables */
+    --corner-radius: var(--shape-s);
+    --highlight-color: var(--primary);
+    --highlight-text-color: var(--on-primary);
+    --highlight-hover-color: var(--state-hover);
+    --focus-color: var(--secondary);
+    --focus-outline: var(--focus-ring);
+    --window-border-color: var(--outline-variant);
+    --window-active-border-color: var(--outline-variant);
+    --window-inactive-border-color: var(--outline-variant);
+    --view-border-color: var(--outline-variant);
+    --header-active-border-color: transparent;
+    --header-inactive-border-color: transparent;
+    --button-active-border-color: var(--outline-variant);
+    --button-active-text-color: var(--on-surface);
+    --button-border: 0px solid transparent;
+    --button-border-highlight: 0px solid transparent;
+    --button-shadow: 0px 0px 0px 0px transparent;
+    --window-disabled-text-color: var(--disabled-content);
+    --view-disabled-text-color: var(--disabled-content);
+    --button-disabled-text-color: var(--disabled-content);
+    --popup-shadow-size: 16px;
+}

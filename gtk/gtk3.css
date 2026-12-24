@@ -1,0 +1,36 @@
+
+/* GTK 3 outlines these with a border, where GTK 4 uses a shadow. */
+check:not(:checked):not(:indeterminate):not(:disabled),
+radio:not(:checked):not(:indeterminate):not(:disabled) {
+    border-color: @m3_on_surface_variant;
+    box-shadow: none;
+}
+
+/* adw-gtk3 squares these off with longer selectors. */
+combobox > box.linked > button.combo:only-child,
+combobox button.combo {
+    border-radius: 16px;
+}
+
+.linked:not(.vertical) > button:first-child:not(:only-child) {
+    border-radius: 16px 8px 8px 16px;
+}
+
+.linked:not(.vertical) > button:last-child:not(:only-child) {
+    border-radius: 8px 16px 16px 8px;
+}
+
+.linked:not(.vertical) > button:not(:first-child),
+headerbar .linked:not(.vertical) > button:not(:only-child):not(:first-child) {
+    border-left-color: transparent;
+}
+
+button.text-button,
+button.toggle:not(.image-button) {
+    padding-left: 16px;
+    padding-right: 16px;
+}
+
+headerbar {
+    border-color: transparent;
+}

@@ -1,0 +1,136 @@
+/* Check boxes, radio buttons and switches. */
+
+checkbox,
+checkdelegate,
+menuitem,
+radiobutton,
+radiodelegate {
+    spacing: var(--large-spacing);
+
+    & > indicator {
+        background-color: transparent;
+        border: 2px solid var(--on-surface-variant);
+        border-radius: 3px;
+    }
+
+    &:hovered > indicator {
+        border-color: var(--on-surface);
+    }
+
+    &:visual-focus > indicator {
+        border-color: var(--primary);
+        outline: var(--focus-ring);
+    }
+
+    &:disabled > indicator {
+        background-color: transparent;
+        border: 2px solid var(--disabled-content);
+    }
+}
+
+checkbox,
+checkdelegate,
+menuitem {
+    &:checked > indicator {
+        background-color: var(--primary);
+        background-image: url("../images/check.svg") mask var(--on-primary);
+        border: none;
+    }
+
+    &.indeterminate > indicator {
+        background-color: var(--primary);
+        background-image: url("../images/mixed.svg") mask var(--on-primary);
+        border: none;
+    }
+
+    &:checked:disabled > indicator,
+    &.indeterminate:disabled > indicator {
+        background-color: var(--disabled-content);
+        background-image-mask-color: var(--surface);
+        border: none;
+    }
+}
+
+radiobutton,
+radiodelegate,
+menuitem.exclusive {
+    & > indicator {
+        border-radius: 8px;
+    }
+
+    &:checked > indicator {
+        background-color: transparent;
+        background-image: url("../images/dot.svg") mask var(--primary);
+        border: 2px solid var(--primary);
+    }
+
+    &:checked:disabled > indicator {
+        background-color: transparent;
+        /* Opaque, because the mask would draw a see-through color as nearly black. */
+        background-image-mask-color: mix(var(--surface-container), var(--on-surface), 0.5);
+        border: 2px solid var(--disabled-content);
+    }
+}
+
+switch,
+switchdelegate {
+    spacing: var(--large-spacing);
+
+    & > indicator {
+        width: 42px;
+        height: 26px;
+        border-radius: 13px;
+        border: 2px solid var(--track);
+        background-color: var(--track);
+
+        & > handle {
+            width: 14px;
+            height: 14px;
+            margin: 6px;
+            border: none;
+            border-radius: 7px;
+            background-color: var(--on-surface-variant);
+        }
+    }
+
+    &:hovered > indicator {
+        border-color: var(--track);
+
+        & > handle {
+            border: none;
+            background-color: var(--on-surface);
+        }
+    }
+
+    &:checked > indicator {
+        border-color: var(--primary);
+        background-color: var(--primary);
+
+        & > handle {
+            border: none;
+            width: 20px;
+            height: 20px;
+            margin: 3px;
+            border-radius: 10px;
+            background-color: var(--on-primary);
+            background-image: url("../images/check.svg") mask var(--primary);
+        }
+    }
+
+    &:visual-focus > indicator {
+        outline: var(--focus-ring);
+    }
+
+    &:disabled > indicator {
+        border-color: var(--disabled-container);
+        background-color: transparent;
+
+        & > handle {
+            background-color: var(--disabled-content);
+        }
+    }
+
+    &:checked:disabled > indicator {
+        background-color: var(--disabled-container);
+    }
+}

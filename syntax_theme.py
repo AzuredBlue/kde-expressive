@@ -1,0 +1,72 @@
+"""Builds the Tonal editor theme for Kate, KWrite and other apps with KDE's text editor.
+
+With automatic theme selection, which is their default, these apps pick the theme whose background
+equals the color scheme's. Without a match they fall back to Breeze's grey.
+"""
+import json
+
+# Hues for code. Lightness comes from the accent, so contrast stays the same in every scheme.
+HUES = {"green": "#4caf50", "orange": "#ff9800", "blue": "#2196f3", "pink": "#e91e63", "teal": "#009688"}
+
+STYLES = {
+    "Normal": "on_surface", "Operator": "on_surface_variant", "Variable": "on_surface", "Extension": "teal",
+    "Keyword": "primary bold", "ControlFlow": "primary bold", "Import": "primary bold", "Preprocessor": "pink",
+    "Function": "blue", "BuiltIn": "blue", "DataType": "teal", "Attribute": "teal", "Others": "teal",
+    "String": "green", "Char": "green", "VerbatimString": "green", "SpecialString": "green", "SpecialChar": "orange",
+    "DecVal": "orange", "BaseN": "orange", "Float": "orange", "Constant": "orange",
+    "Comment": "on_surface_variant italic", "Documentation": "on_surface_variant italic", "CommentVar": "teal",
+    "Annotation": "pink", "RegionMarker": "primary", "Information": "blue", "Warning": "orange",
+    "Alert": "error bold underline", "Error": "error underline",
+}
+
+EDITOR = {
+    "BackgroundColor": "surface", "CodeFolding": "surface_container_highest", "BracketMatching": "secondary_container",
+    "CurrentLine": "surface_container_low", "IconBorder": "surface", "IndentationLine": "outline_variant",
+    "LineNumbers": "on_surface_variant", "CurrentLineNumber": "primary", "MarkBookmark": "primary",
+    "MarkBreakpointActive": "error", "MarkBreakpointReached": "orange", "MarkBreakpointDisabled": "outline",
+    "MarkExecution": "outline", "MarkWarning": "orange", "MarkError": "error", "ModifiedLines": "orange",
+    "ReplaceHighlight": "tertiary_container", "SavedLines": "green", "SearchHighlight": "tertiary_container",
+    "TextSelection": "secondary_container", "Separator": "surface_container", "SpellChecking": "error",
+    "TabMarker": "outline_variant", "TemplateBackground": "surface_container_low",
+    "TemplatePlaceholder": "surface_container_high", "TemplateFocusedPlaceholder": "secondary_container",
+    "TemplateReadOnlyPlaceholder": "surface_container", "WordWrapMarker": "surface_container",
+}
+
+
+# Terminal colors: black, red, green, yellow, blue, magenta, cyan, white
+TERMINAL = ("surface_container_highest", "error", "green", "orange", "blue", "pink", "teal", "on_surface_variant")
+TERMINAL_INTENSE = ("outline", "error", "green", "orange", "blue", "pink", "teal", "on_surface")
+
+
+def palette(roles, tint):
+    return roles | {hue: tint(roles["primary"], value, 0.1, 1) for hue, value in HUES.items()}
+
+
+def terminal(roles, name, tint):
+    """A color scheme for Konsole and the terminal inside Dolphin and Kate."""
+    colors = palette(roles, tint)
+    entries = {"Background": "surface", "BackgroundIntense": "surface", "Foreground": "on_surface", "ForegroundIntense": "on_surface"}
+    entries |= {f"Color{i}": role for i, role in enumerate(TERMINAL)}
+    entries |= {f"Color{i}Intense": role for i, role in enumerate(TERMINAL_INTENSE)}
+    out = [f"[General]\nDescription={name}\nOpacity=1\n"]
+    for key, role in entries.items():
+        out.append(f"[{key}]\nColor={','.join(str(int(colors[role][i:i + 2], 16)) for i in (1, 3, 5))}\n")
+    return "\n".join(out)
+
+
+def build(roles, name, tint):
+    colors = palette(roles, tint)
+    styles = {}
+    for style, spec in STYLES.items():
+        role, *flags = spec.split()
+        styles[style] = {"text-color": colors[role], "selected-text-color": colors["on_surface"]} | {flag: True for flag in flags}
+    # KDE gives TODO, HACK and NOTE fixed colors, which are hard to read on a light background.
+    alerts = {f"Alert Level {level}": {"text-color": colors[f"on_{role}"], "background-color": colors[role],
+                                       "selected-text-color": colors["on_surface"]}
+              for level, role in ((1, "error_container"), (2, "tertiary_container"), (3, "secondary_container"))}
+    return json.dumps({
+        "metadata": {"name": name, "revision": 1, "license": "SPDX-License-Identifier: BSD-2-Clause"},
+        "text-styles": styles,
+        "editor-colors": {key: colors[role] for key, role in EDITOR.items()},
+        "custom-styles": {"Alerts": alerts},
+    }, indent=4) + "\n"

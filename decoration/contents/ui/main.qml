@@ -1,0 +1,99 @@
+import QtQuick
+import org.kde.kwin.decoration
+
+/* The window's tinted frame: a tall title bar and a thin edge, in one color with the window. */
+Decoration {
+    id: root
+
+    readonly property bool active: decoration.client.active
+    readonly property bool maximized: decoration.client.maximized
+    // Not from DecorationOptions: KWin does not update that in windows that are already open.
+    readonly property color surface: palette.window
+    readonly property color ink: palette.windowText
+    readonly property color accent: palette.highlight
+    readonly property color danger: colorHelper.foreground(active, ColorHelper.NegativeText)
+    readonly property real corner: maximized ? 0 : 16
+    property var pressedGroup: null
+
+    readonly property int titleHeight: 40
+    readonly property int edge: 5 // enough to keep a square window clear of the round corners
+    readonly property int shadow: 40
+
+    DecorationOptions {
+        id: options
+        deco: decoration
+    }
+    ColorHelper { id: colorHelper }
+    SystemPalette { id: palette }
+
+    BorderImage {
+        anchors.fill: parent
+        visible: !root.maximized
+        opacity: root.active ? 1 : 0.6
+        source: "shadow.svg"
+        border { left: 56; right: 56; top: 56; bottom: 56 }
+        Behavior on opacity { NumberAnimation { duration: 200 } }
+    }
+
+    Rectangle {
+        id: frame
+        anchors.fill: parent
+        anchors.leftMargin: root.maximized ? 0 : root.padding.left
+        anchors.rightMargin: root.maximized ? 0 : root.padding.right
+        anchors.topMargin: root.maximized ? 0 : root.padding.top
+        anchors.bottomMargin: root.maximized ? 0 : root.padding.bottom
+        color: root.surface
+        radius: root.corner
+
+        Item {
+            width: parent.width
+            height: root.titleHeight
+
+            TonalGroup {
+                id: left
+                x: 10
+                anchors.verticalCenter: parent.verticalCenter
+                buttons: options.titleButtonsLeft
+            }
+
+            Text {
+                readonly property real side: Math.max(left.x + left.width, parent.width - right.x) + 12
+                readonly property bool centered: implicitWidth <= parent.width - 2 * side
+                x: centered ? (parent.width - width) / 2 : left.x + left.width + 12
+                width: centered ? implicitWidth : right.x - x - 12
+                anchors.verticalCenter: parent.verticalCenter
+                text: decoration.client.caption
+                textFormat: Text.PlainText
+                font: options.titleFont
+                color: root.ink
+                elide: Text.ElideMiddle
+                renderType: Text.NativeRendering
+            }
+
+            TonalGroup {
+                id: right
+                anchors.right: parent.right
+                anchors.rightMargin: 8
+                anchors.verticalCenter: parent.verticalCenter
+                buttons: options.titleButtonsRight
+            }
+        }
+    }
+
+    // Where dragging moves the window. KWin wants it without the shadow, and the strip above it resizes.
+    Item {
+        id: dragArea
+        x: root.maximized ? 0 : root.edge
+        y: x
+        width: decoration.client.width
+        height: root.titleHeight - y
+        Component.onCompleted: decoration.installTitleItem(dragArea)
+    }
+
+    Component.onCompleted: {
+        borders.setBorders(edge);
+        borders.setTitle(titleHeight);
+        maximizedBorders.setTitle(titleHeight);
+        padding.setAllBorders(shadow);
+    }
+}

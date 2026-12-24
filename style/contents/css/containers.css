@@ -1,0 +1,322 @@
+/* Tabs, menus, tooltips, dialogs, cards and frames. */
+
+/* The selected tab is a filled pill, as in Expressive navigation. */
+tabbutton,
+tabbutton.immutable {
+    inset: 2px;
+    width: 82px; /* Breeze's 100px minus the wider padding, so that as many tabs fit */
+    height: 30px; /* a 26px pill */
+    padding-left: 14px;
+    padding-right: 16px;
+    spacing: 4px;
+    border: none;
+    border-radius: 0px;
+    background-color: transparent;
+    color: var(--on-surface-variant);
+
+    &[direction="top"],
+    &[direction="bottom"],
+    &[direction="left"],
+    &[direction="right"] {
+        border: none;
+    }
+
+    &:hovered {
+        background-color: var(--state-hover);
+        color: var(--on-surface);
+        border-radius: var(--shape-full);
+    }
+
+    &:pressed {
+        background-color: var(--state-press);
+        color: var(--on-surface);
+        border-radius: var(--shape-s);
+    }
+
+    &:checked,
+    &:highlighted {
+        border: none;
+        border-radius: var(--shape-full);
+        background-color: var(--secondary-container);
+        color: var(--on-secondary-container);
+
+        &[direction="top"],
+        &[direction="bottom"],
+        &[direction="left"],
+        &[direction="right"] {
+            border: none;
+            border-radius: var(--shape-full);
+        }
+    }
+
+    &:disabled {
+        background-color: transparent;
+        color: var(--disabled-content);
+    }
+
+    & > closebutton {
+        &:hovered,
+        &:pressed {
+            background-color: var(--state-press);
+            color: var(--on-surface);
+        }
+    }
+}
+
+/* Qt fills toolbox pages with the scheme's button color, which is this one. */
+toolbox tabbutton,
+toolbox tabbutton:checked {
+    background-color: var(--surface);
+}
+
+tabbar.immutable {
+    background-color: transparent;
+}
+
+tabwidget {
+    border: none;
+    border-radius: var(--shape-xl);
+    background-color: var(--surface);
+}
+
+menu,
+popup {
+    border: none;
+    border-radius: var(--shape-xl);
+    background-color: var(--surface-container-high);
+    color: var(--on-surface);
+    box-shadow: 0px 2px var(--popup-shadow-size) 0px rgba(0, 0, 0, 0.3);
+}
+
+popup.combobox {
+    padding: 0px;
+    border-radius: var(--shape-xl);
+    background-color: var(--surface-container-high);
+
+    itemviewitem:highlight,
+    itemdelegate:highlight {
+        border: none;
+        background-color: var(--primary);
+        color: var(--on-primary);
+    }
+}
+
+menuitem {
+    border: none;
+    border-radius: var(--shape-l);
+    padding-left: 12px;
+    padding-right: 12px;
+    color: var(--on-surface);
+
+    &:hovered,
+    &.with-submenu:highlighted {
+        border: none;
+        background-color: var(--state-hover);
+    }
+
+    &:pressed,
+    &.with-submenu:pressed {
+        border: none;
+        background-color: var(--state-press);
+        color: var(--on-surface);
+    }
+
+    &:disabled {
+        background: none;
+        color: var(--disabled-content);
+    }
+
+    shortcuttext {
+        color: var(--on-surface-variant);
+    }
+}
+
+menuseparator {
+    height: 1px;
+    background-color: mix(var(--surface-container-high), var(--outline-variant), 0.6);
+}
+
+menubaritem {
+    border-radius: var(--shape-s);
+
+    &:hovered,
+    &:highlighted {
+        border: none;
+        background-color: var(--state-hover);
+    }
+
+    &:pressed {
+        border: none;
+        background-color: var(--secondary-container);
+        color: var(--on-secondary-container);
+    }
+}
+
+tooltip {
+    border: none;
+    border-radius: var(--shape-xs);
+    background-color: var(--inverse-surface);
+    color: var(--inverse-on-surface);
+    box-shadow: none;
+}
+
+dialog {
+    border: none;
+    border-radius: 28px;
+    padding: 16px;
+    background-color: var(--surface-container-high);
+    color: var(--on-surface);
+
+    /* In line with the content, clear of the round corners */
+    .header {
+        padding: 16px;
+        padding-bottom: 0px;
+    }
+
+    dialogbuttonbox {
+        padding: 16px;
+        padding-top: 0px;
+    }
+}
+
+/* Cards and groups are filled panes on the tinted window, without outlines. */
+card {
+    border: none;
+    border-radius: var(--shape-xl);
+    box-shadow: none;
+    background-color: var(--surface);
+    color: var(--on-surface);
+
+    &:hovered {
+        background-color: mix(var(--surface), var(--on-surface), var(--hover));
+    }
+
+    &:pressed {
+        background-color: mix(var(--surface), var(--on-surface), var(--press));
+    }
+}
+
+chip {
+    border: none;
+    border-radius: var(--shape-s);
+    padding-left: 10px;
+    padding-right: 10px;
+    background-color: var(--surface-container-highest);
+    color: var(--on-surface-variant);
+
+    &:hovered {
+        border: none;
+        background-color: mix(var(--surface-container-highest), var(--on-surface), var(--hover));
+    }
+
+    &:checked {
+        border: none;
+        background-color: var(--secondary-container);
+        color: var(--on-secondary-container);
+    }
+}
+
+inlinemessage {
+    border: none;
+    border-radius: var(--shape-l);
+    padding-left: 12px;
+    padding-right: 12px;
+    background-color: var(--surface-container-highest);
+    color: var(--on-surface);
+
+    &[type="positive"],
+    &[type="warning"] {
+        border: none;
+        background-color: var(--tertiary-container);
+        color: var(--on-tertiary-container);
+    }
+
+    &[type="error"] {
+        border: none;
+        background-color: mix(var(--surface-container), var(--error-container), 0.5);
+        color: var(--on-error-container);
+    }
+}
+
+/* The ones that apps attach to the top or bottom of a page float too. */
+inlinemessage[position="header"],
+inlinemessage[position="footer"] {
+    border: none;
+    border-radius: var(--shape-l);
+    inset-left: 8px;
+    inset-right: 8px;
+    padding-left: 20px;
+    padding-right: 20px;
+}
+
+groupbox {
+    border: none;
+    border-radius: var(--shape-xl);
+    background-color: var(--surface);
+    padding: var(--large-spacing);
+
+    color: var(--primary);
+    font-weight: 600;
+    text-alignment: content start start 1;
+
+    .inactive & {
+        border: none;
+    }
+}
+
+frame,
+listview,
+treeview,
+tableview,
+columnview,
+scrollview,
+textarea {
+    &[shape="panel"],
+    &[shape="box"] {
+        /* Qt draws nothing for a frame without a border. This one also keeps the square
+         * content out of the round corners. */
+        border: 4px solid var(--surface);
+        border-radius: var(--shape-m);
+        background-color: var(--surface);
+
+        .inactive & {
+            border: 4px solid var(--surface);
+            background-color: var(--surface);
+        }
+    }
+}
+
+navigationtabbutton {
+    border-radius: var(--shape-full);
+    color: var(--on-surface-variant);
+
+    &:hovered,
+    &:pressed {
+        border: none;
+        background-color: var(--state-hover);
+    }
+
+    &:checked {
+        border: none;
+        background-color: var(--secondary-container);
+        color: var(--on-secondary-container);
+    }
+}
+
+toolbar.header,
+toolbar.footer {
+    border: none;
+
+    .inactive & {
+        border: none;
+    }
+}
+
+statusbar {
+    border: none;
+    background-color: var(--surface-container);
+}
+
+heading {
+    font-weight: 700;
+}

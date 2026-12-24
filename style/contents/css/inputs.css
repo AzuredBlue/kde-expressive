@@ -1,0 +1,114 @@
+/* Filled text fields: a tinted box, with a line while it has focus. Only real search boxes are pills. */
+
+textfield,
+textarea,
+spinbox,
+combobox.editable,
+combobox.flat.editable {
+    border: none;
+    border-bottom: 2px solid var(--field); /* keeps the text still when the line appears */
+    border-radius: var(--shape-m);
+    background-color: var(--field);
+    color: var(--on-surface);
+
+    &:hovered {
+        border: none;
+        border-bottom: 2px solid mix(var(--field), var(--on-surface), var(--hover));
+        background-color: mix(var(--field), var(--on-surface), var(--hover));
+
+        & > .placeholder {
+            color: var(--on-surface);
+        }
+    }
+
+    &:active-focus,
+    &:visual-focus {
+        border: none;
+        border-bottom: 2px solid var(--primary);
+        outline: none;
+    }
+
+    &:disabled {
+        border: none;
+        border-bottom: 2px solid transparent;
+        background-color: var(--disabled-container);
+        color: var(--disabled-content);
+    }
+
+    & > .placeholder {
+        color: var(--on-surface-variant);
+    }
+}
+
+textfield {
+    padding-left: 10px;
+    padding-right: 10px;
+
+    &.inside-table {
+        border-radius: 0px;
+        background-color: var(--surface-container-high);
+    }
+}
+
+combobox.editable > indicator {
+    icon-color: var(--on-surface-variant);
+}
+
+searchfield {
+    border: none;
+    border-radius: var(--shape-full);
+    background-color: var(--field);
+    color: var(--on-surface);
+    padding-left: 10px;
+    padding-right: 10px;
+
+    &:hovered {
+        border: none;
+        background-color: mix(var(--field), var(--on-surface), var(--hover));
+
+        & > .placeholder {
+            color: var(--on-surface);
+        }
+    }
+
+    &:active-focus,
+    &:visual-focus {
+        border: 2px solid var(--primary);
+        outline: none;
+    }
+
+    & > .placeholder {
+        color: var(--on-surface-variant);
+    }
+
+    &:disabled {
+        border: none;
+        background-color: var(--disabled-container);
+        color: var(--disabled-content);
+    }
+}
+
+spinbox {
+    padding-right: 12px; /* Qt gives the number more room with it, so that three digits fit */
+}
+
+spinbox.constrained {
+    margin-left: 6px;
+}
+
+spinbox > indicator {
+    border: none;
+    color: var(--on-surface-variant);
+
+    &.increase,
+    &.decrease {
+        border: none;
+    }
+
+    &:hovered,
+    &:pressed {
+        border: none;
+        background-color: var(--state-hover);
+        color: var(--primary);
+    }
+}

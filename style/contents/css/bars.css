@@ -1,0 +1,151 @@
+/* Progress bars, sliders and scroll bars. */
+
+/* Horizontal bars are drawn as a bottom border, which leaves room for the
+ * QtWidgets percentage above the line instead of on top of it.
+ * Round ends smudge when drawn this way. */
+progressbar {
+    padding: 0px;
+    inset: 0px;
+    border: none;
+    border-radius: 0px;
+    background-color: transparent;
+    text-alignment: item end start 0;
+
+    & > track,
+    & > chunk {
+        border: none;
+        border-radius: 0px;
+        background-color: transparent;
+    }
+
+    &.horizontal {
+        height: 24px;
+        border-bottom: 6px solid var(--track);
+
+        & > track,
+        & > chunk {
+            border-bottom: 6px solid var(--primary);
+        }
+
+        &:disabled {
+            border-bottom: 6px solid var(--disabled-container);
+
+            & > track,
+            & > chunk {
+                border-bottom: 6px solid var(--disabled-content);
+            }
+        }
+    }
+
+    &.vertical {
+        width: 40px;
+        border-left: 6px solid var(--track);
+        text-alignment: item center center 0;
+
+        & > track,
+        & > chunk {
+            border-left: 6px solid var(--primary);
+        }
+    }
+}
+
+slider,
+rangeslider {
+    border: none;
+    border-radius: 6px;
+    background-color: var(--track);
+
+    & > fill {
+        border: none;
+        border-radius: 6px;
+        background-color: var(--primary);
+    }
+
+    & > handle {
+        border: none;
+        border-radius: 2px;
+        /* The gap between track and handle. QtWidgets ignores it. */
+        box-shadow: 0px 0px 0px 4px var(--surface-container);
+        background-color: var(--primary);
+    }
+
+    /* Union spaces the marks for a wide handle, so they would point beside this thin one. */
+    & > tickmark {
+        background-color: transparent;
+
+        &.active {
+            background-color: transparent;
+        }
+    }
+
+    &.horizontal {
+        height: 12px;
+
+        & > handle {
+            width: 4px;
+            height: 26px;
+        }
+    }
+
+    &.vertical {
+        width: 12px;
+
+        & > handle {
+            width: 26px;
+            height: 4px;
+        }
+    }
+
+    &:visual-focus > handle {
+        outline: var(--focus-ring);
+    }
+
+    &:pressed > handle {
+        background-color: var(--primary);
+    }
+
+    &:disabled {
+        border: none;
+        background-color: var(--disabled-container);
+
+        & > fill,
+        & > handle {
+            /* Opaque, so the track does not show through the handle. */
+            background-color: mix(var(--surface), var(--on-surface), 0.38);
+        }
+
+        & > handle {
+            box-shadow: 0px 0px 0px 4px var(--surface-container);
+        }
+    }
+}
+
+scrollbar {
+    background-color: transparent;
+
+    &.horizontal,
+    &.vertical {
+        border: none;
+    }
+
+    & > handle {
+        border: none;
+        border-radius: 4px;
+        background-color: modify-color(var(--on-surface-variant) set-alpha 0.65);
+
+        &:hovered {
+            border: none;
+            background-color: modify-color(var(--on-surface-variant) set-alpha 0.8);
+        }
+
+        &:pressed {
+            border: none;
+            background-color: var(--primary);
+        }
+    }
+
+    &.noninteractive > handle {
+        border: none;
+        background-color: modify-color(var(--on-surface-variant) set-alpha 0.3);
+    }
+}

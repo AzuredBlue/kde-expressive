@@ -1,0 +1,46 @@
+#!/usr/bin/env bash
+# Stops Tonal, switches back to Breeze and deletes the files that Tonal made.
+set -euo pipefail
+config=${XDG_CONFIG_HOME:-$HOME/.config}
+data=${XDG_DATA_HOME:-$HOME/.local/share}
+
+systemctl --user disable --now tonal.path 2>/dev/null || true
+rm -f "$config"/systemd/user/tonal.{path,service}
+systemctl --user daemon-reload
+
+# Only switch away from the parts that still use Tonal.
+scheme=$(kreadconfig6 --group General --key ColorScheme)
+case $scheme in
+    TonalDark) plasma-apply-colorscheme BreezeDark ;;
+    TonalLight) plasma-apply-colorscheme BreezeLight ;;
+esac
+if [[ $(kreadconfig6 --file plasmarc --group Theme --key name) == tonal ]]; then
+    plasma-apply-desktoptheme default
+fi
+if [[ $(kreadconfig6 --group KDE --key unionStyle) == tonal ]]; then
+    kwriteconfig6 --file kdeglobals --group KDE --key unionStyle --delete
+    kwriteconfig6 --file kdeglobals --group KDE --key widgetStyle Breeze
+fi
+titlebar=(--file kwinrc --group org.kde.kdecoration2)
+if [[ $(kreadconfig6 "${titlebar[@]}" --key theme) == kwin4_decoration_tonal ]]; then
+    kwriteconfig6 "${titlebar[@]}" --key library org.kde.breeze
+    kwriteconfig6 "${titlebar[@]}" --key theme Breeze
+    gdbus call --session --dest org.kde.KWin --object-path /KWin --method org.kde.KWin.reconfigure >/dev/null
+fi
+konsole=(--file konsolerc --group "Desktop Entry" --key DefaultProfile)
+if [[ $(kreadconfig6 "${konsole[@]}") == Tonal.profile ]]; then
+    kwriteconfig6 "${konsole[@]}" --delete
+fi
+if [[ $(kreadconfig6 --file "$config/gtk-3.0/settings.ini" --group Settings --key gtk-theme-name) == Tonal* ]]; then
+    gdbus call --session --dest org.kde.kded6 --object-path /modules/gtkconfig --method org.kde.GtkConfig.setGtkTheme Breeze >/dev/null \
+        || echo "Choose another GTK theme yourself under Application Style, GNOME/GTK."
+fi
+if [[ -e $config/gtk-4.0/gtk.css ]]; then
+    sed -i "/@import 'tonal.css';/d" "$config/gtk-4.0/gtk.css"
+fi
+
+rm -rf "$data/union/styles/tonal" "$data/plasma/desktoptheme/tonal" "$data/kwin/decorations/kwin4_decoration_tonal" \
+    "$data"/themes/Tonal{Dark,Light}
+rm -f "$data"/color-schemes/Tonal{Dark,Light}.colors "$data"/org.kde.syntax-highlighting/themes/tonal-{dark,light}.theme \
+    "$data"/konsole/Tonal.{colorscheme,profile} "$config/gtk-4.0/tonal.css"
+echo "Done. Reopen your apps. You can delete this folder now."

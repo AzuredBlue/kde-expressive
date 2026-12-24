@@ -1,0 +1,174 @@
+/* List rows, tables and calendars. Selection is primary in the focused view and pale in
+ * the others. The color scheme does the same, so rows whose text is drawn by the app
+ * itself, such as Dolphin's sidebar, stay readable. */
+
+itemdelegate,
+checkdelegate,
+radiodelegate,
+switchdelegate,
+swipedelegate,
+itemviewitem {
+    border-radius: var(--shape-m);
+
+    &.inside-list.hover-enabled {
+        &:hovered,
+        &:active-focus,
+        &:pressed,
+        &:highlighted {
+            border-radius: var(--shape-m);
+        }
+    }
+
+    &:hovered {
+        border: none;
+        background-color: var(--state-hover);
+    }
+
+    &:active-focus {
+        border: none;
+        background-color: var(--state-hover);
+        outline: none;
+    }
+
+    &:visual-focus {
+        outline: var(--focus-ring);
+    }
+
+    &:pressed,
+    &:highlighted {
+        border: none;
+        background-color: var(--primary);
+        color: var(--on-primary);
+    }
+}
+
+itemviewitem:highlighted {
+    background-color: var(--track);
+    color: var(--on-surface);
+}
+
+itemviewitem:highlighted:active-focus,
+listview:active-focus itemviewitem:highlighted,
+treeview:active-focus itemviewitem:highlighted,
+tableview:active-focus itemviewitem:highlighted,
+columnview:active-focus itemviewitem:highlighted {
+    background-color: var(--primary);
+    color: var(--on-primary);
+}
+
+/* QtWidgets apps place the icon 4px from the row's edge themselves, so the row starts as far left as it can. */
+itemviewitem.inside-list.hover-enabled {
+    inset-left: 0px;
+}
+
+/* The row's own 6px inset, plus 12px to clear the round ends */
+itemdelegate,
+checkdelegate,
+radiodelegate,
+switchdelegate,
+swipedelegate {
+    padding-left: 18px;
+    padding-right: 18px;
+}
+
+/* Outside lists, such as in a side drawer that shrinks to its icons: the same width, with the icon in the middle. */
+itemdelegate {
+    padding-left: 11px;
+    padding-right: 25px;
+}
+
+itemdelegate.inside-list {
+    padding-left: 18px;
+    padding-right: 18px;
+}
+
+/* QtQuick draws the text of these rows in the normal color once their window loses focus. */
+treeviewdelegate,
+tableviewdelegate {
+    .inactive &:highlighted {
+        background-color: var(--track);
+        color: var(--on-surface);
+    }
+}
+
+itemviewitem {
+    &[position="invalid"],
+    &[position="middle"] {
+        border-radius: 0px;
+    }
+
+    &[position="beginning"] {
+        border-top-right-radius: 0px;
+        border-bottom-right-radius: 0px;
+    }
+
+    &[position="end"] {
+        border-top-left-radius: 0px;
+        border-bottom-left-radius: 0px;
+    }
+}
+
+/* Dolphin's folder tree, and its files, which are in a tab widget. It draws the names itself: dark in the
+ * focused file view, light in the tree and in inactive windows. */
+graphicsview itemviewitem:highlighted {
+    border: none;
+    background-color: var(--track);
+}
+
+tabwidget graphicsview itemviewitem:highlighted {
+    background-color: var(--primary);
+}
+
+.inactive tabwidget graphicsview itemviewitem:highlighted {
+    background-color: var(--track);
+}
+
+graphicsview focusframe {
+    border: 1px solid var(--outline);
+    border-radius: var(--shape-full);
+}
+
+treeviewdelegate,
+tableviewdelegate {
+    background-color: transparent;
+
+    &:hovered,
+    &:active-focus {
+        border: none;
+        background-color: var(--state-hover);
+    }
+
+    &:highlighted,
+    &.selected {
+        border: none;
+        background-color: var(--primary);
+        color: var(--on-primary);
+    }
+
+    &.selected > label {
+        color: var(--on-primary);
+    }
+}
+
+headerviewdelegate {
+    border: none;
+    /* Qt fills the empty part of the header with the scheme's button color, which is this one. */
+    background-color: var(--surface);
+    color: var(--on-surface-variant);
+
+    &:hovered {
+        background-color: mix(var(--surface), var(--on-surface), var(--hover));
+    }
+}
+
+rubberband,
+selectionrectangle {
+    border: 1px solid var(--primary);
+    border-radius: var(--shape-xs);
+    background-color: modify-color(var(--primary) set-alpha 0.12);
+}
+
+monthgrid label.today {
+    background-color: var(--primary);
+    color: var(--on-primary);
+}

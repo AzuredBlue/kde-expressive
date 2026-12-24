@@ -1,0 +1,160 @@
+/* Push buttons are filled tonal and tool buttons are icon buttons. Pressing or checking
+ * tightens the corners, as in Material 3 Expressive. There is no filled style for a main
+ * button: Union marks every button that could become the default as :highlighted. */
+
+button,
+roundbutton,
+delaybutton,
+combobox,
+toolbutton.raised {
+    border: none;
+    box-shadow: none;
+    border-radius: var(--shape-full);
+    background-color: var(--secondary-container);
+    color: var(--on-secondary-container);
+
+    &:hovered {
+        border: none;
+        background-color: mix(var(--secondary-container), var(--on-secondary-container), var(--hover));
+    }
+
+    &:visual-focus {
+        border: var(--focus-ring);
+        outline: none;
+    }
+
+    &:checked {
+        border: none;
+        border-radius: var(--shape-s);
+        background-color: var(--primary);
+        color: var(--on-primary);
+    }
+
+    &:pressed {
+        border: none;
+        border-radius: var(--shape-s);
+        background-color: mix(var(--secondary-container), var(--on-secondary-container), var(--press));
+    }
+
+    &:disabled {
+        border: none;
+        background-color: var(--disabled-container);
+        color: var(--disabled-content);
+    }
+
+    & > indicator {
+        border: none;
+        background: none;
+        icon-color: var(--on-secondary-container);
+    }
+
+    &:disabled > indicator {
+        icon-color: var(--disabled-content);
+    }
+}
+
+button,
+roundbutton,
+delaybutton {
+    padding-left: 16px;
+    padding-right: 16px;
+
+    &[display="icon-only"] {
+        padding-left: var(--button-padding);
+        padding-right: var(--button-padding);
+    }
+}
+
+combobox {
+    padding-left: 14px;
+    padding-right: 10px;
+}
+
+delaybutton > fill {
+    border: none;
+    border-radius: var(--shape-full);
+    background-color: var(--primary);
+}
+
+button.flat,
+button.command-link-button,
+roundbutton.flat {
+    background: none;
+    color: var(--primary);
+
+    &:hovered {
+        background-color: modify-color(var(--primary) set-alpha 0.08);
+    }
+
+    &:pressed {
+        background-color: modify-color(var(--primary) set-alpha 0.12);
+    }
+
+    &:disabled {
+        background: none;
+        color: var(--disabled-content);
+    }
+}
+
+toolbutton.raised {
+    padding-left: 13px;
+    padding-right: 13px;
+
+    &[display="icon-only"] {
+        padding-left: var(--button-padding);
+        padding-right: var(--button-padding);
+    }
+}
+
+toolbutton,
+combobox.flat {
+    border: none;
+    border-radius: var(--shape-full);
+    color: var(--on-surface-variant);
+
+    &:hovered {
+        border: none;
+        background-color: var(--state-hover);
+    }
+
+    &:visual-focus {
+        border: var(--focus-ring);
+        outline: none;
+    }
+
+    &:checked,
+    toolbar.header &:checked,
+    applicationheader &:checked {
+        border: none;
+        border-radius: var(--shape-s);
+        /* Not as strong as a checked button: some apps draw the icon in the normal text color. */
+        background-color: var(--track);
+        color: var(--on-surface);
+    }
+
+    &:pressed,
+    toolbar.header &:pressed,
+    applicationheader &:pressed {
+        border: none;
+        border-radius: var(--shape-s);
+        background-color: var(--state-press);
+    }
+
+    &:disabled {
+        color: var(--disabled-content);
+    }
+
+    &.menu-open {
+        border: none;
+        background-color: var(--state-press);
+
+        & > indicator {
+            border: none;
+            background: none;
+        }
+    }
+}
+
+toolseparator {
+    background-color: var(--outline-variant);
+}
