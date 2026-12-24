@@ -233,7 +233,11 @@ inlinemessage {
     background-color: var(--surface-container-highest);
     color: var(--on-surface);
 
-    &[type="positive"],
+    &[type="positive"] {
+        border: none;
+        background-color: var(--surface-container-highest);
+    }
+
     &[type="warning"] {
         border: none;
         background-color: var(--tertiary-container);
@@ -271,6 +275,11 @@ groupbox {
     .inactive & {
         border: none;
     }
+}
+
+/* No line around a whole page when it has the focus. */
+scrollview:visual-focus {
+    border: none;
 }
 
 frame,

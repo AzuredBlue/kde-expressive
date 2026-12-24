@@ -6,8 +6,8 @@ data=${XDG_DATA_HOME:-$HOME/.local/share}
 
 by_hand() { echo "Could not switch back by itself: choose another theme in System Settings, under $1."; }
 
-systemctl --user disable --now tonal.path 2>/dev/null || true
-rm -f "$config"/systemd/user/tonal.{path,service}
+for unit in tonal.path tonal.timer; do systemctl --user disable --now $unit 2>/dev/null || true; done
+rm -f "$config"/systemd/user/tonal.{path,timer,service}
 systemctl --user daemon-reload || true
 
 # Only switch away from the parts that still use Tonal.
@@ -42,8 +42,16 @@ if [[ -e $config/gtk-4.0/gtk.css ]]; then
     sed -i --follow-symlinks "/@import 'tonal.css';/d" "$config/gtk-4.0/gtk.css"
 fi
 
+profile=$data/konsole/Tonal.profile
+if cmp -s "$profile" <(printf '[General]\nName=Tonal\nParent=FALLBACK/\n\n[Appearance]\nColorScheme=Tonal\n'); then
+    rm "$profile"
+elif [[ -e $profile ]]; then
+    sed -i '/^ColorScheme=Tonal$/d' "$profile"
+    echo "Kept the Konsole profile that you changed: $profile"
+fi
+
 rm -rf "$data/union/styles/tonal" "$data/plasma/desktoptheme/tonal" "$data/kwin/decorations/kwin4_decoration_tonal" \
     "$data"/themes/Tonal{Dark,Light}
 rm -f "$data"/color-schemes/Tonal{Dark,Light}.colors "$data"/org.kde.syntax-highlighting/themes/tonal-{dark,light}.theme \
-    "$data"/konsole/Tonal.{colorscheme,profile} "$config/gtk-4.0/tonal.css"
+    "$data/konsole/Tonal.colorscheme" "$config/gtk-4.0/tonal.css"
 echo "Done. Reopen your apps. You can delete this folder now."

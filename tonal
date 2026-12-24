@@ -16,6 +16,7 @@ import math
 import os
 import re
 import shutil
+import signal
 import subprocess
 import sys
 from pathlib import Path
@@ -221,18 +222,24 @@ def install_gtk(roles, mode, data):
     print(f"GTK:    {theme}\n        {config / 'tonal.css'}")
 
 
-def apply(mode, gtk, titlebar):
-    """Switch the running Plasma session to Tonal. Open KDE apps follow, GTK apps when they are reopened."""
+def apply(mode, gtk, first):
+    """Switch the running Plasma session to Tonal. Open KDE apps follow, GTK apps when they are reopened.
+
+    Only the first time sets the styles, so that a new wallpaper keeps what the user chose since.
+    """
     name = f"Tonal{mode.capitalize()}"
     # Plasma ignores a scheme or theme that is already active, even when its file changed.
     subprocess.run(["plasma-apply-colorscheme", "BreezeDark" if mode == "dark" else "BreezeLight"], stdout=subprocess.DEVNULL)
-    commands = [
-        ["plasma-apply-colorscheme", name],
-        ["plasma-apply-desktoptheme", "tonal"],
-        ["kwriteconfig6", "--file", "kdeglobals", "--group", "KDE", "--key", "widgetStyle", "Union"],
-        ["kwriteconfig6", "--file", "kdeglobals", "--group", "KDE", "--key", "unionStyle", "tonal"],
-    ]
-    if titlebar:
+    commands = [["plasma-apply-colorscheme", name]]
+    if first:
+        # An accent color of the user would replace the one from the wallpaper.
+        commands = [["kwriteconfig6", "--file", "kdeglobals", "--group", "General", "--key", key, "--delete"]
+                    for key in ("AccentColor", "accentColorFromWallpaper")] + commands
+        commands += [
+            ["plasma-apply-desktoptheme", "tonal"],
+            ["kwriteconfig6", "--file", "kdeglobals", "--group", "KDE", "--key", "widgetStyle", "Union"],
+            ["kwriteconfig6", "--file", "kdeglobals", "--group", "KDE", "--key", "unionStyle", "tonal"],
+        ]
         for key, value in (("library", "org.kde.kwin.aurorae"), ("theme", "kwin4_decoration_tonal")):
             commands.append(["kwriteconfig6", "--file", "kwinrc", "--group", "org.kde.kdecoration2", "--key", key, value])
         commands.append(["gdbus", "call", "--session", "--dest", "org.kde.KWin", "--object-path", "/KWin", "--method", "org.kde.KWin.reconfigure"])
@@ -241,7 +248,10 @@ def apply(mode, gtk, titlebar):
         commands.append(["kwriteconfig6", *konsole, "Tonal.profile"])  # keep a profile that the user chose
     for command in commands:
         subprocess.run(command, check=True, stdout=subprocess.DEVNULL)
-    if gtk and subprocess.run(["gdbus", "call", "--session", "--dest", "org.kde.kded6", "--object-path", "/modules/gtkconfig",
+    settings = Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config") / "gtk-3.0/settings.ini"
+    gtk_theme = subprocess.run(["kreadconfig6", "--file", settings, "--group", "Settings", "--key", "gtk-theme-name"],
+                               stdout=subprocess.PIPE, text=True).stdout
+    if gtk and (first or gtk_theme.startswith("Tonal")) and subprocess.run(["gdbus", "call", "--session", "--dest", "org.kde.kded6", "--object-path", "/modules/gtkconfig",
                                "--method", "org.kde.GtkConfig.setGtkTheme", name], stdout=subprocess.DEVNULL).returncode:
         print(f"KDE's GTK settings did not answer: choose {name} yourself under Application Style, GNOME/GTK.")
     print("Applied. Reopen GTK apps to see it there.")
@@ -273,7 +283,10 @@ def active_mode():
 
 
 def follow(args):
-    """Run --sync whenever Plasma saves its desktop settings, which hold the wallpaper."""
+    """Run --sync whenever Plasma saves its desktop settings, which hold the wallpaper.
+
+    Plasma does not save them when a slideshow or another activity shows a new picture: look every minute too.
+    """
     units = Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config") / "systemd/user"
     units.mkdir(parents=True, exist_ok=True)
     program, path = (str(value).replace("%", "%%") for value in (HERE / "tonal", os.environ["PATH"]))
@@ -285,6 +298,9 @@ StartLimitIntervalSec=0
 Type=oneshot
 Environment="PATH={path}"
 ExecStart="{program}" --sync --type {args.type}{' --gtk' if args.gtk else ''}
+# Keeps the start and stop of every check out of the log.
+SyslogLevel=notice
+LogLevelMax=notice
 """)
     (units / "tonal.path").write_text("""[Unit]
 Description=Watch for a new wallpaper
@@ -295,10 +311,20 @@ PathChanged=%E/plasma-org.kde.plasma.desktop-appletsrc
 [Install]
 WantedBy=default.target
 """)
+    (units / "tonal.timer").write_text("""[Unit]
+Description=Look for a new wallpaper of a slideshow or activity
+
+[Timer]
+OnActiveSec=1min
+OnUnitInactiveSec=1min
+
+[Install]
+WantedBy=timers.target
+""")
     subprocess.run(["systemctl", "--user", "daemon-reload"], check=True)
-    subprocess.run(["systemctl", "--user", "enable", "--now", "tonal.path"], check=True)
+    subprocess.run(["systemctl", "--user", "enable", "--now", "tonal.path", "tonal.timer"], check=True)
     subprocess.run(["systemctl", "--user", "start", "tonal.service"], check=True)
-    print("Following the wallpaper. To stop: systemctl --user disable --now tonal.path")
+    print("Following the wallpaper. To stop: systemctl --user disable --now tonal.path tonal.timer")
 
 
 def main():
@@ -330,20 +356,26 @@ def main():
         args.mode, args.image = active_mode(), wallpaper()
         if not args.mode or not args.image:
             return print("Nothing to match: Tonal is not active or the desktop shows no picture.")
+    data = Path(os.environ.get("XDG_DATA_HOME") or Path.home() / ".local/share")
+    style = data / "union/styles/tonal"
+    name = f"Tonal{args.mode.capitalize()}"
+    scheme = data / "color-schemes" / f"{name}.colors"
+    # What the colors were made from. Saves --sync from making them again every minute.
+    source = style / "source.txt"
+    made_from = f"{args.mode} {args.type} {args.image} {Path(args.image).stat().st_mtime if args.image else args.color}"
+    if args.sync and scheme.exists() and source.exists() and source.read_text() == made_from:
+        return
 
     try:
         roles = material_roles(args)
     except subprocess.CalledProcessError:
         parser.error(f"could not make colors from {args.image or args.color}")
-    data = Path(os.environ.get("XDG_DATA_HOME") or Path.home() / ".local/share")
 
-    style = data / "union/styles/tonal"
     cookie = style / "contents/images/cookie.svg"
     css = roles_css() + f'\nbusyindicator {{\n    icon-name: "{cookie}";\n}}\n'
-    name = f"Tonal{args.mode.capitalize()}"
-    scheme = data / "color-schemes" / f"{name}.colors"
     colors = color_scheme(roles, name)
     if args.sync and scheme.exists() and scheme.read_text() == colors:
+        source.write_text(made_from)
         return print("The colors already match the wallpaper.")
     shutil.copytree(HERE / "style", style, dirs_exist_ok=True)
     cookie.write_text(f'<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48"><path fill="{roles["primary"]}" d="{plasma_theme.cookie(48, 9, 0.16)}"/></svg>\n')
@@ -372,10 +404,12 @@ def main():
     # Last, because --sync takes this file as the sign that everything else is up to date.
     scheme.parent.mkdir(parents=True, exist_ok=True)
     scheme.write_text(colors)
+    source.write_text(made_from)
     if args.apply or args.sync:
+        signal.signal(signal.SIGTERM, lambda *_: sys.exit("stopped"))  # logging out halfway
         try:
-            apply(args.mode, args.gtk, titlebar=args.apply)  # a new wallpaper keeps the titlebar that the user chose
-        except subprocess.CalledProcessError as error:
+            apply(args.mode, args.gtk, first=args.apply)
+        except (subprocess.CalledProcessError, SystemExit) as error:
             # Let the next --sync try again, even if this one stopped at Breeze.
             scheme.unlink()
             subprocess.run(["kwriteconfig6", "--file", "kdeglobals", "--group", "General", "--key", "ColorScheme", name])

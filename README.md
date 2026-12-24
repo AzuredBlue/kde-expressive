@@ -29,12 +29,13 @@ cd tonal
 ```
 
 That's all. Tonal is now on, and it updates its colors on every wallpaper change, also after a restart.
+Slideshows and other activities can take up to a minute.
 
 | To | Run |
 |---|---|
 | Update | `git pull && ./install.sh` |
 | Switch to light or dark | `./install.sh light` or `./install.sh dark` |
-| Pause the wallpaper colors | `systemctl --user disable --now tonal.path` |
+| Pause the wallpaper colors | `systemctl --user disable --now tonal.path tonal.timer` |
 | Resume them | `./install.sh` |
 | Remove it and go back to Breeze | `./uninstall.sh` |
 
@@ -47,6 +48,7 @@ If you move the folder or change how Node.js is installed, run `./install.sh` ag
 | KDE apps, titlebars, panel | GTK apps, code colors in Kate, the terminal |
 
 Tonal follows the wallpaper of the main screen, and only while its own color scheme is active.
+Installing it clears a custom accent color, which would replace the one from your wallpaper.
 
 ## Your own color
 
