@@ -26,6 +26,12 @@ SYMBOLS = {
     "folder-favorites": "M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z",
 }
 
+# The colors that Dolphin offers for a folder. KDE would show the plain folder for any "folder-..." missing here.
+COLORS = {
+    "red": "#e5584f", "orange": "#ee8a3a", "yellow": "#e3b92f", "green": "#58ab5c", "cyan": "#35b0b8", "blue": "#4f8fea",
+    "violet": "#9a6be0", "magenta": "#d95fa8", "brown": "#a5795c", "grey": "#8d9199", "black": "#4a4d55",
+}
+
 # KDE replaces this style sheet with the color scheme. Other programs, such as GTK apps, use the colors written here.
 SVG = """<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64">
  <style id="current-color-scheme" type="text/css">.ColorScheme-Accent{{color:#8f7fd6}}.ColorScheme-HighlightedText{{color:#1f1540}}</style>
@@ -57,6 +63,9 @@ def main():
     for names, symbol in SYMBOLS.items():
         for name in names.split():
             (theme / "places" / f"{name}.svg").write_text(SVG.format(back=BACK, symbol=symbol))
+    plain = SVG.format(back=BACK, symbol="")
+    for name, color in COLORS.items():
+        (theme / "places" / f"folder-{name}.svg").write_text(plain.replace("currentColor", color))
     (theme / "index.theme").write_text(f"""[Icon Theme]
 Name=Tonal
 Comment=Folders in the color of the wallpaper, on top of {inherits}
