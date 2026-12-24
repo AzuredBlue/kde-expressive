@@ -21,6 +21,15 @@ tabbutton.immutable {
         border: none;
     }
 
+    /* Room between the pill and the page below it */
+    &[direction="top"] {
+        height: 34px;
+        inset-top: 4px;
+        inset-bottom: 4px;
+        margin-bottom: 4px; /* centers the label in Qt Quick */
+        padding-bottom: 9px;
+    }
+
     &:hovered {
         background-color: var(--state-hover);
         color: var(--on-surface);

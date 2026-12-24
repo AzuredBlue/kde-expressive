@@ -161,8 +161,9 @@ def color_scheme(roles, name):
         # Selections in unfocused views are pale with normal text, as in lists.css.
         "[ColorEffects:Inactive]", "ChangeSelectionColor=true", "Enable=false", "",
         "[General]", f"ColorScheme={name}", f"Name={name}", "",
-        # Without this, Plasma sets 7 and the shades it derives for frames get too strong.
-        "[KDE]", "contrast=4", "frameContrast=0", "",
+        # Without this, Plasma sets 7 and the shades it derives for frames get too strong. In light mode they
+        # also turn from purple to bright pink, unless they stay very close to the window color.
+        "[KDE]", f"contrast={-10 if name == 'TonalLight' else 4}", "frameContrast=0", "",
         "[WM]",
         f"activeBackground={rgb('surface_container')}", f"activeForeground={rgb('on_surface')}",
         f"inactiveBackground={rgb('surface_container')}", f"inactiveForeground={rgb('on_surface_variant')}", "",

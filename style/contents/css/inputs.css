@@ -30,8 +30,9 @@ combobox.flat.editable {
 
     &:disabled {
         border: none;
-        border-bottom: 2px solid transparent;
-        background-color: var(--disabled-container);
+        /* Opaque, so that the border and the field below it do not add up to a stripe. */
+        border-bottom: 2px solid mix(var(--surface-container), var(--on-surface), 0.08);
+        background-color: mix(var(--surface-container), var(--on-surface), 0.08);
         color: var(--disabled-content);
     }
 

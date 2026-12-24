@@ -125,7 +125,7 @@ tabwidget graphicsview itemviewitem:highlighted {
 
 graphicsview focusframe {
     border: 1px solid var(--outline);
-    border-radius: var(--shape-full);
+    border-radius: var(--shape-s);
 }
 
 treeviewdelegate,
