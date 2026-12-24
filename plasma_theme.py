@@ -331,7 +331,7 @@ def write(folder):
     # Plasma looks in these variants first, depending on blur and transparency settings.
     for variant in ("", "solid/", "opaque/", "translucent/"):
         files[variant + "widgets/panel-background.svg"] = surface(16, 4, thick=8)
-        files[variant + "dialogs/background.svg"] = surface(20, (6, 12))
+        files[variant + "dialogs/background.svg"] = surface(20, (10, 12))
         files[variant + "widgets/tooltip.svg"] = surface(14, 6)
     for name, content in files.items():
         path = folder / name

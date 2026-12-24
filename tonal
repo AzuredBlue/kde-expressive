@@ -49,6 +49,10 @@ def material_roles(args):
     roles["secondary_container"] = "#" + "".join(f"{round(w * 0.7 + a * 0.3):02x}" for w, a in zip(window, accent))
     roles["on_secondary_container"] = roles["on_surface"]
     roles["secondary"] = tint(roles["secondary"], roles["primary"], 0.05, 1)
+    # Only warnings and search matches use the third color. Amber for every wallpaper, because it is often green.
+    roles |= {"tertiary": "#8a4b00", "tertiary_container": "#ffdcc0", "on_tertiary_container": "#4a2800"} \
+        if args.mode == "light" else \
+        {"tertiary": "#d07a2a", "tertiary_container": "#6a3b0a", "on_tertiary_container": "#ffdcc0"}
     return roles
 
 

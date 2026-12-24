@@ -155,6 +155,8 @@ headerviewdelegate {
     /* Qt fills the empty part of the header with the scheme's button color, which is this one. */
     background-color: var(--surface);
     color: var(--on-surface-variant);
+    text-alignment: content start center 1;
+    padding-left: 12px;
 
     &:hovered {
         background-color: mix(var(--surface), var(--on-surface), var(--hover));
