@@ -63,12 +63,8 @@ To use other icons underneath, choose them in System Settings and run it again. 
 
 ## Colors for your other apps
 
-Tonal writes its colors to `~/.local/share/tonal/` on every wallpaper change:
-
-| File | For |
-|---|---|
-| `kitty.conf` | The kitty terminal. Add `include ${HOME}/.local/share/tonal/kitty.conf` to your `kitty.conf`, and open windows follow too |
-| `colors.json` | Everything else: every Material color by name, such as `primary` and `surface`, and the 16 `terminal` colors |
+Tonal writes its colors to `~/.local/share/tonal/colors.json` on every wallpaper change, for your own scripts and themes.
+It has every Material color by name, such as `primary` and `surface`, and the 16 `terminal` colors.
 
 For example, `jq -r .primary ~/.local/share/tonal/colors.json` prints the accent color.
 

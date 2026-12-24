@@ -415,9 +415,8 @@ def main():
     (konsole / "Tonal.colorscheme").write_text(syntax_theme.terminal(roles, "Tonal", tint))
     if not (konsole / "Tonal.profile").exists():  # it may hold the user's own font by now
         (konsole / "Tonal.profile").write_text("[General]\nName=Tonal\nParent=FALLBACK/\n\n[Appearance]\nColorScheme=Tonal\n")
-    for file, content in syntax_theme.shared(roles, tint).items():
-        (data / "tonal").mkdir(parents=True, exist_ok=True)
-        (data / "tonal" / file).write_text(content)
+    (data / "tonal").mkdir(parents=True, exist_ok=True)
+    (data / "tonal/colors.json").write_text(syntax_theme.shared(roles, tint))
     print(f"Style:  {style}\nColors: {scheme}\nPlasma: {plasma}\nEditor: {editor}")
     if args.gtk:
         install_gtk(roles, args.mode, data)
