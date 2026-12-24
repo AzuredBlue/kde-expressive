@@ -91,7 +91,7 @@ tabwidget {
 menu,
 popup {
     border: none;
-    border-radius: var(--shape-xl);
+    border-radius: var(--shape-m);
     background-color: var(--surface-container-high);
     color: var(--on-surface);
     box-shadow: 0px 2px var(--popup-shadow-size) 0px rgba(0, 0, 0, 0.3);
@@ -112,7 +112,7 @@ popup.combobox {
 
 menuitem {
     border: none;
-    border-radius: var(--shape-l);
+    border-radius: var(--shape-s);
     padding-left: 12px;
     padding-right: 12px;
     color: var(--on-surface);

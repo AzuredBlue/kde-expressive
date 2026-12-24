@@ -52,7 +52,7 @@ popover > arrow {
 }
 
 popover.menu modelbutton {
-    border-radius: 16px;
+    border-radius: 8px;
 }
 
 popover.menu modelbutton:hover,

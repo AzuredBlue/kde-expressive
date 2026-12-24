@@ -191,7 +191,7 @@ switch:checked:not(:disabled) > slider {
 
 menu,
 popover > contents {
-    border-radius: 20px;
+    border-radius: 12px;
     background-color: @m3_surface_container_high;
 }
 
