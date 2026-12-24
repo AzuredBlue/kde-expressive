@@ -42,6 +42,12 @@ if [[ -e $config/gtk-4.0/gtk.css ]]; then
     sed -i --follow-symlinks "/@import 'tonal.css';/d" "$config/gtk-4.0/gtk.css"
 fi
 
+if [[ $(kreadconfig6 --group Icons --key Theme) == tonal ]]; then
+    icons=$(sed -n 's/^Inherits=\([^,]*\).*/\1/p' "$data/icons/tonal/index.theme")
+    changer=$(compgen -G "/usr/lib*/plasma-changeicons" || compgen -G "/usr/lib*/libexec/plasma-changeicons" || true)
+    "${changer%%$'\n'*}" "$icons" || by_hand Icons
+fi
+
 profile=$data/konsole/Tonal.profile
 if cmp -s "$profile" <(printf '[General]\nName=Tonal\nParent=FALLBACK/\n\n[Appearance]\nColorScheme=Tonal\n'); then
     rm "$profile"
@@ -51,7 +57,7 @@ elif [[ -e $profile ]]; then
 fi
 
 rm -rf "$data/union/styles/tonal" "$data/plasma/desktoptheme/tonal" "$data/kwin/decorations/kwin4_decoration_tonal" \
-    "$data"/themes/Tonal{Dark,Light}
+    "$data"/themes/Tonal{Dark,Light} "$data/icons/tonal"
 rm -f "$data"/color-schemes/Tonal{Dark,Light}.colors "$data"/org.kde.syntax-highlighting/themes/tonal-{dark,light}.theme \
     "$data/konsole/Tonal.colorscheme" "$config/gtk-4.0/tonal.css"
 echo "Done. Reopen your apps. You can delete this folder now."

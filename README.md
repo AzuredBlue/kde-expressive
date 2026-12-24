@@ -51,6 +51,16 @@ If you move the folder or change how Node.js is installed, run `./install.sh` ag
 Tonal follows the wallpaper of the main screen, and only while its own color scheme is active.
 Installing it clears a custom accent color, which would replace the one from your wallpaper.
 
+## Folder icons (optional)
+
+```sh
+./icons.py
+```
+
+Folders take the wallpaper's color. All other icons still come from the ones you use, such as Papirus or Breeze.
+It only adds a small icon theme of its own, and `./uninstall.sh` removes it again.
+To use other icons underneath, choose them in System Settings and run it again. GTK apps show the folders in violet.
+
 ## Your own color
 
 ```sh
@@ -82,6 +92,7 @@ For another Material scheme that keeps following the wallpaper:
 | `decoration/` | titlebar |
 | `gtk/` | GTK apps |
 | `syntax_theme.py` | Kate and Konsole colors |
+| `icons.py` | folder icons |
 | `material/` | Google's color library, in one file |
 
 `test/render.sh out/` draws every control in dark and light without touching your desktop.
@@ -89,4 +100,4 @@ After a change, run `./install.sh`. For the titlebar, choose Breeze under Window
 
 ## License
 
-BSD-2-Clause. Google's color library in `material/` is Apache-2.0.
+BSD-2-Clause. Google's color library in `material/` and the symbols in `icons.py` are Apache-2.0.
