@@ -257,13 +257,28 @@ def apply(mode, gtk, first):
     print("Applied. Reopen GTK apps to see it there.")
 
 
+def ask(*call):
+    """The first value that a program of the session answers over D-Bus."""
+    out = subprocess.run(["busctl", "--user", "--json=short", "call", *call], check=True, stdout=subprocess.PIPE, text=True).stdout
+    return json.loads(out)["data"][0]
+
+
+def desktop():
+    """The wallpaper settings of the main screen."""
+    settings = ask("org.kde.plasmashell", "/PlasmaShell", "org.kde.PlasmaShell", "wallpaper", "u", "0")
+    return {key: value["data"] for key, value in settings.items()}
+
+
+def set_timer():
+    """Only look every minute when Plasma can show a new picture without saving it, so that others pay nothing."""
+    needed = desktop().get("wallpaperPlugin") == "org.kde.slideshow" or len(
+        ask("org.kde.ActivityManager", "/ActivityManager/Activities", "org.kde.ActivityManager.Activities", "ListActivities")) > 1
+    subprocess.run(["systemctl", "--user", "start" if needed else "stop", "tonal.timer"])
+
+
 def wallpaper():
     """The picture on the main screen, or None when the desktop does not show one."""
-    out = subprocess.run(
-        ["busctl", "--user", "--json=short", "call", "org.kde.plasmashell", "/PlasmaShell", "org.kde.PlasmaShell", "wallpaper", "u", "0"],
-        check=True, stdout=subprocess.PIPE, text=True,
-    ).stdout
-    image = json.loads(out)["data"][0].get("Image", {}).get("data", "")
+    image = desktop().get("Image", "")
     image = re.sub("#(day-night|dark|light)$", "", image)
     if image.startswith("file://"):
         image = unquote(image[len("file://"):])
@@ -285,7 +300,8 @@ def active_mode():
 def follow(args):
     """Run --sync whenever Plasma saves its desktop settings, which hold the wallpaper.
 
-    Plasma does not save them when a slideshow or another activity shows a new picture: look every minute too.
+    Plasma does not save them when a slideshow or another activity shows a new picture. The timer looks for those
+    every minute. It starts with the session, and --sync stops it when there are none.
     """
     units = Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config") / "systemd/user"
     units.mkdir(parents=True, exist_ok=True)
@@ -353,6 +369,7 @@ def main():
     if args.follow:
         args.image = wallpaper() or parser.error("choose a picture as your wallpaper first")
     if args.sync:
+        set_timer()
         args.mode, args.image = active_mode(), wallpaper()
         if not args.mode or not args.image:
             return print("Nothing to match: Tonal is not active or the desktop shows no picture.")
