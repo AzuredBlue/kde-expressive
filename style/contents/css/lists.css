@@ -82,6 +82,22 @@ itemdelegate.inside-list {
     padding-right: 18px;
 }
 
+/* Breeze only insets the hovered row. Apps align to that box, so what they put there would move. */
+itemdelegate.inside-list,
+checkdelegate.inside-list,
+radiodelegate.inside-list,
+switchdelegate.inside-list,
+swipedelegate.inside-list {
+    inset-top: 6px;
+    inset-left: 6px;
+    inset-right: 6px;
+}
+
+/* System Settings puts the switch of the Bluetooth row at the very end of that box. */
+itemdelegate.inside-list switch {
+    padding-right: 12px;
+}
+
 /* QtQuick draws the text of these rows in the normal color once their window loses focus. */
 treeviewdelegate,
 tableviewdelegate {
