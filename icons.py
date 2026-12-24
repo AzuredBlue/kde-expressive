@@ -11,7 +11,8 @@ from pathlib import Path
 
 # The symbols are Google's Material icons (Apache-2.0), on a 24px grid.
 SYMBOLS = {
-    "folder inode-directory folder-open": "",
+    # The last two are Dolphin, in the taskbar and the menu.
+    "folder inode-directory folder-open org.kde.dolphin system-file-manager": "",
     "folder-documents": "M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z",
     "folder-download folder-downloads": "M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z",
     "folder-music folder-sound": "M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z",
