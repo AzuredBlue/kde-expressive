@@ -249,8 +249,12 @@ def wallpaper():
         check=True, stdout=subprocess.PIPE, text=True,
     ).stdout
     image = json.loads(out)["data"][0].get("Image", {}).get("data", "")
+    image = re.sub("#(day-night|dark|light)$", "", image)
     if image.startswith("file://"):
         image = unquote(image[len("file://"):])
+    elif image and "/" not in image:  # only the name of an installed wallpaper
+        folders = [Path.home() / ".local/share/wallpapers", Path("/usr/share/wallpapers")]
+        image = next((str(folder / image) for folder in folders if (folder / image).exists()), "")
     if (pictures := Path(image, "contents/images")).is_dir():  # a wallpaper package: one picture per screen size
         image = max(pictures.iterdir(), key=lambda file: file.stat().st_size)
     return str(image) if Path(image).is_file() else None
@@ -267,13 +271,15 @@ def follow(args):
     """Run --sync whenever Plasma saves its desktop settings, which hold the wallpaper."""
     units = Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config") / "systemd/user"
     units.mkdir(parents=True, exist_ok=True)
+    program, path = (str(value).replace("%", "%%") for value in (HERE / "tonal", os.environ["PATH"]))
     (units / "tonal.service").write_text(f"""[Unit]
 Description=Match Tonal to the wallpaper
 StartLimitIntervalSec=0
 
 [Service]
 Type=oneshot
-ExecStart="{HERE / 'tonal'}" --sync --type {args.type}{' --gtk' if args.gtk else ''}
+Environment="PATH={path}"
+ExecStart="{program}" --sync --type {args.type}{' --gtk' if args.gtk else ''}
 """)
     (units / "tonal.path").write_text("""[Unit]
 Description=Watch for a new wallpaper
@@ -338,9 +344,6 @@ def main():
     cookie.write_text(f'<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48"><path fill="{roles["primary"]}" d="{plasma_theme.cookie(48, 9, 0.16)}"/></svg>\n')
     (style / "contents/css/roles.css").write_text(css)
 
-    scheme.parent.mkdir(parents=True, exist_ok=True)
-    scheme.write_text(colors)
-
     plasma = data / "plasma/desktoptheme/tonal"
     plasma_theme.write(plasma)
 
@@ -356,12 +359,22 @@ def main():
     konsole = data / "konsole"
     konsole.mkdir(parents=True, exist_ok=True)
     (konsole / "Tonal.colorscheme").write_text(syntax_theme.terminal(roles, "Tonal", tint))
-    (konsole / "Tonal.profile").write_text("[General]\nName=Tonal\nParent=FALLBACK/\n\n[Appearance]\nColorScheme=Tonal\n")
+    if not (konsole / "Tonal.profile").exists():  # it may hold the user's own font by now
+        (konsole / "Tonal.profile").write_text("[General]\nName=Tonal\nParent=FALLBACK/\n\n[Appearance]\nColorScheme=Tonal\n")
     print(f"Style:  {style}\nColors: {scheme}\nPlasma: {plasma}\nEditor: {editor}")
     if args.gtk:
         install_gtk(roles, args.mode, data)
+    # Last, because --sync takes this file as the sign that everything else is up to date.
+    scheme.parent.mkdir(parents=True, exist_ok=True)
+    scheme.write_text(colors)
     if args.apply or args.sync:
-        apply(args.mode, args.gtk, titlebar=args.apply)  # a new wallpaper keeps the titlebar that the user chose
+        try:
+            apply(args.mode, args.gtk, titlebar=args.apply)  # a new wallpaper keeps the titlebar that the user chose
+        except subprocess.CalledProcessError as error:
+            # Let the next --sync try again, even if this one stopped at Breeze.
+            scheme.unlink()
+            subprocess.run(["kwriteconfig6", "--file", "kdeglobals", "--group", "General", "--key", "ColorScheme", name])
+            sys.exit(f"Could not switch to Tonal: {error}")
     if args.sync and wallpaper() != args.image:
         os.execv(HERE / "tonal", sys.argv)  # it changed again meanwhile, which systemd does not report
     if args.follow:

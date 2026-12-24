@@ -13,10 +13,12 @@ fi
 [[ $mode == dark || $mode == light ]] || { sed -n '2,4s/^# //p' "$0"; exit 1; }
 
 missing=()
-for program in python3 matugen node plasma-apply-colorscheme; do
+for program in python3 matugen node plasma-apply-colorscheme kwriteconfig6 gdbus busctl; do
     command -v "$program" >/dev/null || missing+=("$program")
 done
 [[ -d /usr/share/union/styles/breeze ]] || missing+=(union)
+compgen -G "/usr/lib*/qt6/plugins/org.kde.kdecoration3/org.kde.kwin.aurorae.so" >/dev/null \
+    || compgen -G "/usr/lib/*/qt6/plugins/org.kde.kdecoration3/org.kde.kwin.aurorae.so" >/dev/null || missing+=(aurorae)
 if ((${#missing[@]})); then
     echo "Missing: ${missing[*]}. The README lists what to install." >&2
     exit 1

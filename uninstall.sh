@@ -4,18 +4,20 @@ set -euo pipefail
 config=${XDG_CONFIG_HOME:-$HOME/.config}
 data=${XDG_DATA_HOME:-$HOME/.local/share}
 
+by_hand() { echo "Could not switch back by itself: choose another theme in System Settings, under $1."; }
+
 systemctl --user disable --now tonal.path 2>/dev/null || true
 rm -f "$config"/systemd/user/tonal.{path,service}
-systemctl --user daemon-reload
+systemctl --user daemon-reload || true
 
 # Only switch away from the parts that still use Tonal.
 scheme=$(kreadconfig6 --group General --key ColorScheme)
 case $scheme in
-    TonalDark) plasma-apply-colorscheme BreezeDark ;;
-    TonalLight) plasma-apply-colorscheme BreezeLight ;;
+    TonalDark) plasma-apply-colorscheme BreezeDark || by_hand Colors ;;
+    TonalLight) plasma-apply-colorscheme BreezeLight || by_hand Colors ;;
 esac
 if [[ $(kreadconfig6 --file plasmarc --group Theme --key name) == tonal ]]; then
-    plasma-apply-desktoptheme default
+    plasma-apply-desktoptheme default || by_hand "Plasma Style"
 fi
 if [[ $(kreadconfig6 --group KDE --key unionStyle) == tonal ]]; then
     kwriteconfig6 --file kdeglobals --group KDE --key unionStyle --delete
@@ -25,7 +27,8 @@ titlebar=(--file kwinrc --group org.kde.kdecoration2)
 if [[ $(kreadconfig6 "${titlebar[@]}" --key theme) == kwin4_decoration_tonal ]]; then
     kwriteconfig6 "${titlebar[@]}" --key library org.kde.breeze
     kwriteconfig6 "${titlebar[@]}" --key theme Breeze
-    gdbus call --session --dest org.kde.KWin --object-path /KWin --method org.kde.KWin.reconfigure >/dev/null
+    gdbus call --session --dest org.kde.KWin --object-path /KWin --method org.kde.KWin.reconfigure >/dev/null \
+        || by_hand "Window Decorations"
 fi
 konsole=(--file konsolerc --group "Desktop Entry" --key DefaultProfile)
 if [[ $(kreadconfig6 "${konsole[@]}") == Tonal.profile ]]; then
@@ -33,10 +36,10 @@ if [[ $(kreadconfig6 "${konsole[@]}") == Tonal.profile ]]; then
 fi
 if [[ $(kreadconfig6 --file "$config/gtk-3.0/settings.ini" --group Settings --key gtk-theme-name) == Tonal* ]]; then
     gdbus call --session --dest org.kde.kded6 --object-path /modules/gtkconfig --method org.kde.GtkConfig.setGtkTheme Breeze >/dev/null \
-        || echo "Choose another GTK theme yourself under Application Style, GNOME/GTK."
+        || by_hand "Application Style, GNOME/GTK"
 fi
 if [[ -e $config/gtk-4.0/gtk.css ]]; then
-    sed -i "/@import 'tonal.css';/d" "$config/gtk-4.0/gtk.css"
+    sed -i --follow-symlinks "/@import 'tonal.css';/d" "$config/gtk-4.0/gtk.css"
 fi
 
 rm -rf "$data/union/styles/tonal" "$data/plasma/desktoptheme/tonal" "$data/kwin/decorations/kwin4_decoration_tonal" \

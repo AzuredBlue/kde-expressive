@@ -11,11 +11,14 @@ A compact **Material 3 Expressive** theme for KDE Plasma that takes its colors f
 
 ## Install
 
-You need Plasma 6.8 with Union, plus `matugen` and Node.js. GTK apps also need `adw-gtk3`. On Arch:
+You need Plasma 6.8 and a picture as your wallpaper. On Arch, install the rest with:
 
 ```sh
 sudo pacman -S --needed union aurorae matugen nodejs adw-gtk-theme
 ```
+
+On Fedora the packages are `plasma-union aurorae nodejs adw-gtk3-theme`, and [matugen](https://github.com/InioX/matugen) comes separately.
+Without `adw-gtk3`, everything but GTK apps still works.
 
 Then clone it somewhere it can stay, because it runs from that folder:
 
@@ -32,9 +35,10 @@ That's all. Tonal is now on, and it updates its colors on every wallpaper change
 | Update | `git pull && ./install.sh` |
 | Switch to light or dark | `./install.sh light` or `./install.sh dark` |
 | Pause the wallpaper colors | `systemctl --user disable --now tonal.path` |
+| Resume them | `./install.sh` |
 | Remove it and go back to Breeze | `./uninstall.sh` |
 
-If you move the folder, run `./install.sh` again.
+If you move the folder or change how Node.js is installed, run `./install.sh` again.
 
 ## What changes when
 
@@ -51,8 +55,13 @@ Tonal follows the wallpaper of the main screen, and only while its own color sch
 ./tonal --image picture.jpg --mode light --gtk --apply
 ```
 
-Pause the wallpaper colors first, or the next wallpaper replaces yours.
-`--type` picks another Material scheme, such as `tonal-spot` or `vibrant`.
+Pause the wallpaper colors first. Running `./install.sh` turns them back on.
+
+For another Material scheme that keeps following the wallpaper:
+
+```sh
+./tonal --follow --type vibrant --gtk --apply    # or tonal-spot; add --mode light
+```
 
 ## Known limits
 
