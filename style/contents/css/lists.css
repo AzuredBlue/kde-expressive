@@ -115,8 +115,9 @@ graphicsview itemviewitem:highlighted {
     background-color: var(--track);
 }
 
+/* Folder icons have the primary color themselves, so this one has to differ from it. */
 tabwidget graphicsview itemviewitem:highlighted {
-    background-color: var(--primary);
+    background-color: mix(var(--primary), var(--on-surface), 0.45);
 }
 
 .inactive tabwidget graphicsview itemviewitem:highlighted {

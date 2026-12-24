@@ -1,0 +1,65 @@
+
+/* Window buttons as in decoration/: joined, tinted, round at the ends */
+windowcontrols {
+    border-spacing: 2px;
+}
+
+windowcontrols > button {
+    min-width: 0;
+    padding: 4px 0;
+}
+
+/* The icon shows the state instead. As long as the selector in shapes.css, to win over it. */
+headerbar windowcontrols > button:not(.flat):not(.suggested-action):not(.destructive-action):not(.opaque):not(.titlebutton):hover:not(:disabled),
+headerbar windowcontrols > button:not(.flat):not(.suggested-action):not(.destructive-action):not(.opaque):not(.titlebutton):active:not(:disabled) {
+    background-color: transparent;
+}
+
+windowcontrols > button > image {
+    padding: 5px 9px;
+    border-radius: 5px;
+    background-color: mix(@m3_surface_container, @m3_primary, 0.22);
+}
+
+windowcontrols > button:hover > image {
+    background-color: mix(@m3_surface_container, @m3_primary, 0.4);
+}
+
+windowcontrols > button:active > image {
+    background-color: mix(@m3_surface_container, @m3_primary, 0.5);
+}
+
+windowcontrols > button:first-child > image {
+    border-top-left-radius: 13px;
+    border-bottom-left-radius: 13px;
+}
+
+windowcontrols > button:last-child > image {
+    border-top-right-radius: 13px;
+    border-bottom-right-radius: 13px;
+}
+
+/* No line between a bar and the page */
+toolbarview > .top-bar.raised,
+toolbarview > .bottom-bar.raised {
+    box-shadow: none;
+}
+
+/* Menus as in KDE apps */
+popover > contents,
+popover > arrow {
+    border-color: transparent;
+}
+
+popover.menu modelbutton {
+    border-radius: 16px;
+}
+
+popover.menu modelbutton:hover,
+popover.menu modelbutton:selected {
+    background-color: alpha(@m3_primary, 0.12);
+}
+
+popover.menu modelbutton:active {
+    background-color: alpha(@m3_primary, 0.18);
+}

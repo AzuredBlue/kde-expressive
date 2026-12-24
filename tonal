@@ -205,14 +205,14 @@ def install_gtk(roles, mode, data):
     theme = data / "themes" / f"Tonal{mode.capitalize()}"
     for version in ("gtk-3.0", "gtk-4.0"):
         (theme / version).mkdir(parents=True, exist_ok=True)
-        extra = (HERE / "gtk/gtk3.css").read_text() if version == "gtk-3.0" else ""
+        extra = (HERE / f"gtk/gtk{version[4]}.css").read_text()
         (theme / version / "gtk.css").write_text(
             f'{header}@import url("/usr/share/themes/{base}/{version}/gtk.css");\n\n{named}\n{shapes}{extra}')
 
     # libadwaita only reads the user stylesheet, which KDE also manages: add one import to it.
     config = Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config") / "gtk-4.0"
     config.mkdir(parents=True, exist_ok=True)
-    (config / "tonal.css").write_text(f"{header}{named}\n:root {{\n{variables}    --dim-opacity: 70%;\n}}\n\n{shapes}")
+    (config / "tonal.css").write_text(f"{header}{named}\n:root {{\n{variables}    --dim-opacity: 70%;\n}}\n\n{shapes}{(HERE / 'gtk/gtk4.css').read_text()}")
     user_css = config / "gtk.css"
     lines = user_css.read_text().splitlines() if user_css.exists() else []
     if not any("tonal.css" in line for line in lines):

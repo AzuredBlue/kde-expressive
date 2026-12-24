@@ -64,16 +64,14 @@ windowcontrols button:not(.flat):not(.suggested-action):not(.destructive-action)
 
 headerbar button:not(.flat):not(.suggested-action):not(.destructive-action):not(.opaque):not(.titlebutton):hover:not(:disabled),
 spinbutton button:not(.flat):not(.suggested-action):not(.destructive-action):not(.opaque):not(.titlebutton):hover:not(:disabled),
-entry button:not(.flat):not(.suggested-action):not(.destructive-action):not(.opaque):not(.titlebutton):hover:not(:disabled),
-windowcontrols button:not(.flat):not(.suggested-action):not(.destructive-action):not(.opaque):not(.titlebutton):hover:not(:disabled) {
+entry button:not(.flat):not(.suggested-action):not(.destructive-action):not(.opaque):not(.titlebutton):hover:not(:disabled) {
     background-color: alpha(@m3_primary, 0.12);
 }
 
 headerbar button:not(.flat):not(.suggested-action):not(.destructive-action):not(.opaque):not(.titlebutton):active:not(:disabled),
 headerbar button:not(.flat):not(.suggested-action):not(.destructive-action):not(.opaque):not(.titlebutton):checked:not(:disabled),
 spinbutton button:not(.flat):not(.suggested-action):not(.destructive-action):not(.opaque):not(.titlebutton):active:not(:disabled),
-entry button:not(.flat):not(.suggested-action):not(.destructive-action):not(.opaque):not(.titlebutton):active:not(:disabled),
-windowcontrols button:not(.flat):not(.suggested-action):not(.destructive-action):not(.opaque):not(.titlebutton):active:not(:disabled) {
+entry button:not(.flat):not(.suggested-action):not(.destructive-action):not(.opaque):not(.titlebutton):active:not(:disabled) {
     background-color: @m3_secondary_container;
     color: @m3_on_secondary_container;
 }
