@@ -27,7 +27,8 @@ tabbutton.immutable {
         inset-top: 4px;
         inset-bottom: 4px;
         margin-bottom: 4px; /* centers the label in Qt Quick */
-        padding-bottom: 9px;
+        padding-top: 5px; /* the icon follows these two in QtWidgets, the text does not */
+        padding-bottom: 10px;
     }
 
     &:hovered {
