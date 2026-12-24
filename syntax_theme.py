@@ -59,7 +59,7 @@ def terminal(roles, name, tint):
 def shared(roles, tint):
     """All colors as JSON, for other programs."""
     colors = palette(roles, tint)
-    return json.dumps(dict(sorted(roles.items())) | {"terminal": [colors[role] for role in TERMINAL + TERMINAL_INTENSE]}, indent=4) + "\n"
+    return json.dumps(dict(sorted(roles.items())) | {"terminal": [colors[role] for role in TERMINAL + TERMINAL_INTENSE]}) + "\n"
 
 
 def build(roles, name, tint):
