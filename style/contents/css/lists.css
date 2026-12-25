@@ -136,10 +136,11 @@ tabwidget graphicsview itemviewitem:hovered {
     background-color: var(--state-press);
 }
 
-/* Lighter than the folder icons in dark mode and darker in light mode, where Dolphin writes the name in white.
+/* Softer than the accent: darker in dark mode and lighter in light mode. More than this and the name, which Dolphin
+ * writes in the on-primary color, gets hard to read and folder icons get lost.
  * The same with and without focus, which Union does not tell apart: kde-expressive has Dolphin keep one text color. */
 tabwidget graphicsview itemviewitem:highlighted {
-    background-color: mix(var(--primary), var(--on-surface), 0.5);
+    background-color: mix(var(--primary), var(--surface), 0.12);
 }
 
 graphicsview focusframe {
