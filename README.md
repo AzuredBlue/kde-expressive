@@ -40,9 +40,12 @@ Nothing runs in the background in between, except a short check every minute if 
 | Switch to light or dark | `./install.sh light` or `./install.sh dark` |
 | Pause the wallpaper colors | `systemctl --user disable --now kde-expressive.path kde-expressive.timer` |
 | Resume them | `./install.sh` |
-| Remove it and go back to Breeze | `./uninstall.sh` |
+| Remove it and go back to your previous theme | `./uninstall.sh` |
 
 If you move the folder or change how Node.js is installed, run `./install.sh` again.
+
+To switch by the time of day, choose Expressive Light and Expressive Dark as the light and dark global themes in System Settings.
+Both always have the colors of your wallpaper.
 
 ## What changes when
 
@@ -84,6 +87,8 @@ For another Material scheme that keeps following the wallpaper:
 ```sh
 ./kde-expressive --follow --type vibrant --gtk --apply    # or tonal-spot; add --mode light
 ```
+
+Updates keep that scheme. To go back, run it with `--type expressive`.
 
 ## Known limits
 
