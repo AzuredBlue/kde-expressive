@@ -41,6 +41,12 @@ SVG = """<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64">
  <path class="ColorScheme-HighlightedText" fill="currentColor" transform="{place}" d="{symbol}"/>
 </svg>
 """
+# The panel's "Peek at Desktop" button. Without it, KDE would show the desktop folder there.
+SYMBOLIC = """<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="-4 -4 32 32">
+ <style id="current-color-scheme" type="text/css">.ColorScheme-Text{{color:#808080}}</style>
+ <path class="ColorScheme-Text" fill="currentColor" d="{symbol}"/>
+</svg>
+"""
 PLACES = {"places": "translate(21.2 27.2) scale(0.9)", "small": "translate(16.4 22.4) scale(1.3)"}  # bigger symbols in small icons
 BACK = "M12 8H23C25 8 26.6 8.8 28 10.2L31.8 14H52A8 8 0 0 1 60 22V40H4V16A8 8 0 0 1 12 8Z"
 
@@ -65,6 +71,7 @@ def main():
         for names, symbol in SYMBOLS.items():
             for name in names.split():
                 (theme / folder / f"{name}.svg").write_text(SVG.format(back=BACK, place=place, symbol=symbol))
+        (theme / folder / "user-desktop-symbolic.svg").write_text(SYMBOLIC.format(symbol=SYMBOLS["user-desktop folder-desktop"]))
         plain = SVG.format(back=BACK, place=place, symbol="")
         for name, color in COLORS.items():
             (theme / folder / f"folder-{name}.svg").write_text(plain.replace("currentColor", color))
