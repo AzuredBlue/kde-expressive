@@ -139,6 +139,11 @@ menuitem {
     shortcuttext {
         color: var(--on-surface-variant);
     }
+
+    &:hovered shortcuttext,
+    &:pressed shortcuttext {
+        color: var(--on-surface);
+    }
 }
 
 menuseparator {

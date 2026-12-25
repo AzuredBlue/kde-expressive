@@ -173,7 +173,7 @@ int main(int argc, char **argv)
 
     auto menu = new QMenu;
     menu->addAction(QIcon::fromTheme("document-open"), "Open")->setShortcut(QKeySequence("Ctrl+O"));
-    auto hovered = menu->addAction(QIcon::fromTheme("edit-copy"), "Hovered");
+    auto hovered = menu->addAction(QIcon::fromTheme("edit-copy"), "Hovered", QKeySequence("Ctrl+H"));
     menu->addSeparator();
     auto toggle = menu->addAction("Toggle");
     toggle->setCheckable(true);

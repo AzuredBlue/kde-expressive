@@ -131,9 +131,10 @@ graphicsview itemviewitem:highlighted {
     background-color: var(--track);
 }
 
-/* Folder icons have the primary color with a darker back, so this one is lighter than both. */
+/* Folder icons have the primary color with a darker back. This one is lighter than both in dark mode and darker
+ * than both in light mode, where Dolphin writes the name in white. */
 tabwidget graphicsview itemviewitem:highlighted {
-    background-color: mix(var(--primary), #ffffff, 0.3);
+    background-color: mix(var(--primary), var(--on-surface), 0.5);
 }
 
 .inactive tabwidget graphicsview itemviewitem:highlighted {
