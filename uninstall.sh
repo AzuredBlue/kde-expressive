@@ -23,6 +23,7 @@ if [[ $(kreadconfig6 --group KDE --key unionStyle) == kde-expressive ]]; then
     kwriteconfig6 --file kdeglobals --group KDE --key unionStyle --delete
     kwriteconfig6 --file kdeglobals --group KDE --key widgetStyle Breeze
 fi
+kwriteconfig6 --file dolphinrc --group ColorEffects:Inactive --key ChangeSelectionColor --delete
 titlebar=(--file kwinrc --group org.kde.kdecoration2)
 if [[ $(kreadconfig6 "${titlebar[@]}" --key theme) == kwin4_decoration_kde_expressive ]]; then
     kwriteconfig6 "${titlebar[@]}" --key library org.kde.breeze

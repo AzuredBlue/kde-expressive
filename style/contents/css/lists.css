@@ -124,21 +124,17 @@ itemviewitem {
     }
 }
 
-/* Dolphin's folder tree, and its files, which are in a tab widget. It draws the names itself: dark in the
- * focused file view, light in the tree and in inactive windows. */
+/* Dolphin's folder tree, and its files, which are in a tab widget. It draws the names itself: like
+ * normal text in the tree. */
 graphicsview itemviewitem:highlighted {
     border: none;
     background-color: var(--track);
 }
 
-/* Folder icons have the primary color with a darker back. This one is lighter than both in dark mode and darker
- * than both in light mode, where Dolphin writes the name in white. */
+/* Lighter than the folder icons in dark mode and darker in light mode, where Dolphin writes the name in white.
+ * The same with and without focus, which Union does not tell apart: kde-expressive has Dolphin keep one text color. */
 tabwidget graphicsview itemviewitem:highlighted {
     background-color: mix(var(--primary), var(--on-surface), 0.5);
-}
-
-.inactive tabwidget graphicsview itemviewitem:highlighted {
-    background-color: var(--track);
 }
 
 graphicsview focusframe {

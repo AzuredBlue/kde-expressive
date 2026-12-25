@@ -239,6 +239,8 @@ def apply(mode, gtk, first):
             ["plasma-apply-desktoptheme", "kde-expressive"],
             ["kwriteconfig6", "--file", "kdeglobals", "--group", "KDE", "--key", "widgetStyle", "Union"],
             ["kwriteconfig6", "--file", "kdeglobals", "--group", "KDE", "--key", "unionStyle", "kde-expressive"],
+            # Dolphin would write selected names for a pale tile whenever its file view loses focus. See lists.css.
+            ["kwriteconfig6", "--file", "dolphinrc", "--group", "ColorEffects:Inactive", "--key", "ChangeSelectionColor", "false"],
         ]
         for key, value in (("library", "org.kde.kwin.aurorae"), ("theme", "kwin4_decoration_kde_expressive")):
             commands.append(["kwriteconfig6", "--file", "kwinrc", "--group", "org.kde.kdecoration2", "--key", key, value])
