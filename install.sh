@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Installs Tonal, switches to it and keeps its colors matched to the wallpaper.
+# Installs KDE Expressive, switches to it and keeps its colors matched to the wallpaper.
 # Run it again to update, or to change between dark and light.
 # Usage: ./install.sh [dark|light]
 set -euo pipefail
@@ -8,7 +8,7 @@ cd "$(dirname "$0")"
 mode=${1:-}
 if [[ -z $mode ]]; then
     # Without a choice, an update keeps the mode in use.
-    [[ $(kreadconfig6 --group General --key ColorScheme) == TonalLight ]] && mode=light || mode=dark
+    [[ $(kreadconfig6 --group General --key ColorScheme) == ExpressiveLight ]] && mode=light || mode=dark
 fi
 [[ $mode == dark || $mode == light ]] || { sed -n '2,4s/^# //p' "$0"; exit 1; }
 
@@ -31,6 +31,6 @@ else
     echo "Leaving GTK apps as they are, because the adw-gtk3 theme is not installed."
 fi
 
-./tonal --follow --apply --mode "$mode" "${gtk[@]}"
+./kde-expressive --follow --apply --mode "$mode" "${gtk[@]}"
 systemctl --user try-restart plasma-plasmashell  # the panel remembers old shapes
-echo "Done. Reopen your apps to see all of it. Keep this folder: Tonal runs from here."
+echo "Done. Reopen your apps to see all of it. Keep this folder: KDE Expressive runs from here."

@@ -1,6 +1,8 @@
-# Tonal
+# KDE Expressive
 
 A compact **Material 3 Expressive** theme for KDE Plasma that takes its colors from your wallpaper.
+
+An independent project, not made or endorsed by KDE.
 
 ![Green and pink wallpapers, dark and light](previews/pink-green.png)
 
@@ -23,12 +25,12 @@ Without `adw-gtk3`, everything but GTK apps still works.
 Then clone it somewhere it can stay, because it runs from that folder:
 
 ```sh
-git clone https://github.com/AzuredBlue/tonal.git
-cd tonal
+git clone https://github.com/AzuredBlue/kde-expressive.git
+cd kde-expressive
 ./install.sh        # or: ./install.sh light
 ```
 
-That's all. Tonal is now on, and it updates its colors on every wallpaper change, also after a restart.
+That's all. KDE Expressive is now on, and it updates its colors on every wallpaper change, also after a restart.
 Slideshows and other activities can take up to a minute.
 Nothing runs in the background in between, except a short check every minute if you use one of those two.
 
@@ -36,7 +38,7 @@ Nothing runs in the background in between, except a short check every minute if 
 |---|---|
 | Update | `git pull && ./install.sh` |
 | Switch to light or dark | `./install.sh light` or `./install.sh dark` |
-| Pause the wallpaper colors | `systemctl --user disable --now tonal.path tonal.timer` |
+| Pause the wallpaper colors | `systemctl --user disable --now kde-expressive.path kde-expressive.timer` |
 | Resume them | `./install.sh` |
 | Remove it and go back to Breeze | `./uninstall.sh` |
 
@@ -48,7 +50,7 @@ If you move the folder or change how Node.js is installed, run `./install.sh` ag
 |---|---|
 | KDE apps, titlebars, panel | GTK apps, code colors in Kate, Konsole |
 
-Tonal follows the wallpaper of the main screen, and only while its own color scheme is active.
+KDE Expressive follows the wallpaper of the main screen, and only while its own color scheme is active.
 Installing it clears a custom accent color, which would replace the one from your wallpaper.
 
 ## Folder icons (optional)
@@ -63,16 +65,16 @@ To use other icons underneath, choose them in System Settings and run it again. 
 
 ## Colors for your other apps
 
-Tonal writes its colors to `~/.local/share/tonal/colors.json` on every wallpaper change, for your own scripts and themes.
+KDE Expressive writes its colors to `~/.local/share/kde-expressive/colors.json` on every wallpaper change, for your own scripts and themes.
 It has every Material color by name, such as `primary` and `surface`, and the 16 `terminal` colors.
 
-For example, `jq -r .primary ~/.local/share/tonal/colors.json` prints the accent color.
+For example, `jq -r .primary ~/.local/share/kde-expressive/colors.json` prints the accent color.
 
 ## Your own color
 
 ```sh
-./tonal --color '#6750a4' --gtk --apply
-./tonal --image picture.jpg --mode light --gtk --apply
+./kde-expressive --color '#6750a4' --gtk --apply
+./kde-expressive --image picture.jpg --mode light --gtk --apply
 ```
 
 Pause the wallpaper colors first. Running `./install.sh` turns them back on.
@@ -80,7 +82,7 @@ Pause the wallpaper colors first. Running `./install.sh` turns them back on.
 For another Material scheme that keeps following the wallpaper:
 
 ```sh
-./tonal --follow --type vibrant --gtk --apply    # or tonal-spot; add --mode light
+./kde-expressive --follow --type vibrant --gtk --apply    # or tonal-spot; add --mode light
 ```
 
 ## Known limits

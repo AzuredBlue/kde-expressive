@@ -104,6 +104,6 @@ def build(app):
         win.show_all()
 
 
-app = (Adw.Application if V == "4" else Gtk.Application)(application_id="org.example.TonalGallery")
+app = (Adw.Application if V == "4" else Gtk.Application)(application_id="org.example.ExpressiveGallery")
 app.connect("activate", build)
 app.run()

@@ -44,14 +44,14 @@ SVG = """<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64">
 PLACES = {"places": "translate(21.2 27.2) scale(0.9)", "small": "translate(16.4 22.4) scale(1.3)"}  # bigger symbols in small icons
 BACK = "M12 8H23C25 8 26.6 8.8 28 10.2L31.8 14H52A8 8 0 0 1 60 22V40H4V16A8 8 0 0 1 12 8Z"
 
-theme = Path(os.environ.get("XDG_DATA_HOME") or Path.home() / ".local/share") / "icons/tonal"
+theme = Path(os.environ.get("XDG_DATA_HOME") or Path.home() / ".local/share") / "icons/kde-expressive"
 
 
 def base():
-    """The icons to put the folders on: those in use now, or the ones from last time when that is Tonal itself."""
+    """The icons to put the folders on: those in use now, or the ones from last time when that is KDE Expressive itself."""
     name = subprocess.run(["kreadconfig6", "--group", "Icons", "--key", "Theme", "--default", "breeze"],
                           check=True, stdout=subprocess.PIPE, text=True).stdout.strip()
-    if name != "tonal":
+    if name != "kde-expressive":
         return name
     index = configparser.ConfigParser()
     index.read(theme / "index.theme")
@@ -69,7 +69,7 @@ def main():
         for name, color in COLORS.items():
             (theme / folder / f"folder-{name}.svg").write_text(plain.replace("currentColor", color))
     (theme / "index.theme").write_text(f"""[Icon Theme]
-Name=Tonal
+Name=Expressive
 Comment=Folders in the color of the wallpaper, on top of {inherits}
 Inherits={inherits},hicolor
 FollowsColorScheme=true
@@ -90,8 +90,8 @@ MaxSize=512
 Type=Scalable
 """)
     changer = next((path for path in Path("/usr").glob("lib*/**/plasma-changeicons")), None)
-    if not changer or subprocess.run([changer, "tonal"]).returncode:
-        return print("Made the icons. Choose Tonal in System Settings, under Icons.")
+    if not changer or subprocess.run([changer, "kde-expressive"]).returncode:
+        return print("Made the icons. Choose Expressive in System Settings, under Icons.")
     print(f"Folders now follow the wallpaper. All other icons still come from {inherits}.")
 
 

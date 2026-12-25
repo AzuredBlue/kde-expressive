@@ -1,8 +1,8 @@
 {
     "KPackageStructure": "KWin/Decoration",
     "KPlugin": {
-        "Id": "kwin4_decoration_tonal",
-        "Name": "Tonal",
+        "Id": "kwin4_decoration_kde_expressive",
+        "Name": "Expressive",
         "Description": "Material 3 Expressive title bar with a connected button group.",
         "License": "BSD-2-Clause"
     }

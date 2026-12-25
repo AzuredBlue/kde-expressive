@@ -1,4 +1,4 @@
-"""Builds the Tonal editor theme for Kate, KWrite and other apps with KDE's text editor.
+"""Builds the KDE Expressive editor theme for Kate, KWrite and other apps with KDE's text editor.
 
 With automatic theme selection, which is their default, these apps pick the theme whose background
 equals the color scheme's. Without a match they fall back to Breeze's grey.

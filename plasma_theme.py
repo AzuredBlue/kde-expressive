@@ -1,4 +1,4 @@
-"""Draws the Tonal desktop theme for the Plasma panel, pop-ups, tooltips and their controls.
+"""Draws the KDE Expressive desktop theme for the Plasma panel, pop-ups, tooltips and their controls.
 
 Shapes are colored through KDE's ColorScheme classes, so they follow the active color scheme.
 Anything not drawn here falls back to Plasma's default theme.
@@ -340,7 +340,7 @@ def write(folder):
     # The surfaces are opaque: blurring behind them only leaves bright pixels around the corners.
     (folder / "plasmarc").write_text("[BlurBehindEffect]\nenabled=false\n")
     (folder / "metadata.json").write_text(json.dumps({
-        "KPlugin": {"Id": "tonal", "Name": "Tonal", "Description": "Compact Material 3 for the desktop.",
+        "KPlugin": {"Id": "kde-expressive", "Name": "Expressive", "Description": "Compact Material 3 for the desktop.",
                     "Version": "0.2", "License": "BSD-2-Clause"},
         "X-Plasma-API": "5.0",
     }, indent=4) + "\n")
