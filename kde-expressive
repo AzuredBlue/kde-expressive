@@ -432,7 +432,9 @@ OnUnitInactiveSec=1min
 WantedBy=timers.target
 """)
     subprocess.run(["systemctl", "--user", "daemon-reload"], check=True)
-    subprocess.run(["systemctl", "--user", "enable", "--now", "kde-expressive.path", "kde-expressive.timer"], check=True)
+    subprocess.run(["systemctl", "--user", "enable", "--now", "kde-expressive.path"], check=True)
+    # Not started here, because --sync does that if it is needed, and may be running already.
+    subprocess.run(["systemctl", "--user", "enable", "kde-expressive.timer"], check=True)
     subprocess.run(["systemctl", "--user", "start", "kde-expressive.service"], check=True)
     print("Following the wallpaper. To stop: systemctl --user disable --now kde-expressive.path kde-expressive.timer")
 
