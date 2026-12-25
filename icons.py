@@ -32,16 +32,16 @@ COLORS = {
     "violet": "#9a6be0", "magenta": "#d95fa8", "brown": "#a5795c", "grey": "#8d9199", "black": "#4a4d55",
 }
 
-# A little of the text color sets the folders apart from the tile of a selected file: darker than the accent in dark
+# Some of the text color sets the folders apart from the tile of a selected file: darker than the accent in dark
 # mode and lighter in light mode.
 # KDE replaces this style sheet with the color scheme. Other programs, such as GTK apps, use the colors written here.
 SVG = """<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64">
  <style id="current-color-scheme" type="text/css">.ColorScheme-Accent{{color:#8f7fd6}}.ColorScheme-HighlightedText{{color:#1f1540}}</style>
  <path class="ColorScheme-Accent" fill="currentColor" d="{back}"/>
- <path class="ColorScheme-HighlightedText" fill="currentColor" fill-opacity="0.2" d="{back}"/>
+ <path class="ColorScheme-HighlightedText" fill="currentColor" fill-opacity="0.35" d="{back}"/>
  <path fill-opacity="0.3" d="{back}"/>
  <rect class="ColorScheme-Accent" fill="currentColor" x="4" y="20" width="56" height="36" rx="8"/>
- <rect class="ColorScheme-HighlightedText" fill="currentColor" fill-opacity="0.2" x="4" y="20" width="56" height="36" rx="8"/>
+ <rect class="ColorScheme-HighlightedText" fill="currentColor" fill-opacity="0.35" x="4" y="20" width="56" height="36" rx="8"/>
  <path class="ColorScheme-HighlightedText" fill="currentColor" transform="{place}" d="{symbol}"/>
 </svg>
 """
