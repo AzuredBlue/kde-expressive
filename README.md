@@ -31,8 +31,8 @@ cd kde-expressive
 ```
 
 That's all. KDE Expressive is now on, and it updates its colors on every wallpaper change, also after a restart.
-Slideshows and other activities can take up to a minute.
-Nothing runs in the background in between, except a short check every minute if you use one of those two.
+Slideshows, other activities and wallpapers that change with the time of day can take up to a minute.
+Nothing runs in the background in between, except a short check every minute if you use one of those three.
 
 | To | Run |
 |---|---|

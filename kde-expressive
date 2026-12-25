@@ -340,21 +340,34 @@ def desktop():
 
 def set_timer():
     """Only look every minute when Plasma can show a new picture without saving it, so that others pay nothing."""
-    needed = desktop().get("wallpaperPlugin") == "org.kde.slideshow" or len(
+    settings = desktop()
+    needed = settings.get("wallpaperPlugin") == "org.kde.slideshow" or settings.get("Image", "").endswith("#day-night") or len(
         ask("org.kde.ActivityManager", "/ActivityManager/Activities", "org.kde.ActivityManager.Activities", "ListActivities")) > 1
     subprocess.run(["systemctl", "--user", "start" if needed else "stop", "kde-expressive.timer"])
 
 
-def wallpaper():
-    """The picture on the main screen, or None when the desktop does not show one."""
-    image = desktop().get("Image", "")
-    image = re.sub("#(day-night|dark|light)$", "", image)
+def is_night():
+    """Whether Plasma's day and night cycle, which it knows for some days around today, is between evening and morning."""
+    _, days = ask("org.kde.NightTime", "/org/kde/NightTime/Manager", "org.kde.NightTime.Manager", "Subscribe", "a{sv}", "0")["Schedule"]["data"]
+    now = time.time() * 1000
+    return not any(morning <= now < evening for _, morning, _, evening, _ in days["data"])
+
+
+def wallpaper(mode):
+    """The picture on the main screen, or None when the desktop does not show one.
+
+    Some wallpapers have a second picture for the dark. Plasma shows it in dark mode, unless the end of the address says when.
+    """
+    image, _, variant = re.fullmatch("(.*?)(#(day-night|dark|light))?", desktop().get("Image", "")).groups()
     if image.startswith("file://"):
         image = unquote(image[len("file://"):])
     elif image and "/" not in image:  # only the name of an installed wallpaper
         folders = [Path.home() / ".local/share/wallpapers", Path("/usr/share/wallpapers")]
         image = next((str(folder / image) for folder in folders if (folder / image).exists()), "")
     if (pictures := Path(image, "contents/images")).is_dir():  # a wallpaper package: one picture per screen size
+        dark = pictures.with_name("images_dark")
+        if dark.is_dir() and (is_night() if variant == "day-night" else (variant or mode) == "dark"):
+            pictures = dark
         image = max(pictures.iterdir(), key=lambda file: file.stat().st_size)
     return str(image) if Path(image).is_file() else None
 
@@ -380,8 +393,8 @@ def followed_type():
 def follow(args):
     """Run --sync whenever Plasma saves its desktop settings, which hold the wallpaper, or its colors, which hold the mode.
 
-    Plasma does not save them when a slideshow or another activity shows a new picture. The timer looks for those
-    every minute. It starts with the session, and --sync stops it when there are none.
+    Plasma does not save them when a slideshow, another activity or nightfall shows a new picture. The timer looks for
+    those every minute. It starts with the session, and --sync stops it when there are none.
     """
     units = units_folder()
     units.mkdir(parents=True, exist_ok=True)
@@ -409,7 +422,7 @@ PathChanged=%E/kdeglobals
 WantedBy=default.target
 """)
     (units / "kde-expressive.timer").write_text("""[Unit]
-Description=Look for a new wallpaper of a slideshow or activity
+Description=Look for a new wallpaper of a slideshow, an activity or the time of day
 
 [Timer]
 OnActiveSec=1min
@@ -449,7 +462,7 @@ def main():
     if args.follow and not args.apply:
         return follow(args)
     if args.follow:
-        args.image = wallpaper() or parser.error("choose a picture as your wallpaper first")
+        args.image = wallpaper(args.mode) or parser.error("choose a picture as your wallpaper first")
     data = Path(os.environ.get("XDG_DATA_HOME") or Path.home() / ".local/share")
     (data / "kde-expressive").mkdir(parents=True, exist_ok=True)
     # Switching writes the colors file that starts --sync, which has to wait until the switch is complete.
@@ -463,7 +476,8 @@ def main():
     source = style / "source.txt"
     for last_try in (False, True):
         if args.sync:
-            args.mode, args.image = active_mode(), wallpaper()
+            args.mode = active_mode()
+            args.image = wallpaper(args.mode)
         made_from = f"{args.mode} {args.type} {args.image} {Path(args.image).stat().st_mtime if args.image else args.color}"
         idle = args.sync and (not args.mode or not args.image)
         if not idle and not (args.sync and all(scheme.exists() for scheme in schemes.values())
@@ -534,7 +548,7 @@ def main():
             scheme.unlink()
             subprocess.run(["kwriteconfig6", "--file", "kdeglobals", "--group", "General", "--key", "ColorScheme", name])
             sys.exit(f"Could not switch to KDE Expressive: {error}")
-    if args.sync and (wallpaper() != args.image or active_mode() != args.mode):
+    if args.sync and (wallpaper(args.mode) != args.image or active_mode() != args.mode):
         os.execv(HERE / "kde-expressive", sys.argv)  # it changed again meanwhile, which systemd does not report
     lock.close()
     if args.follow:
