@@ -26,6 +26,7 @@ from urllib.parse import unquote
 
 sys.dont_write_bytecode = True  # keep the project folder clean
 
+import cursors
 import plasma_theme
 import syntax_theme
 
@@ -260,7 +261,7 @@ theme=kwin4_decoration_kde_expressive
 
 
 # What uninstall.sh puts back: file, group, key and Plasma's default. The first key of a line tells if KDE Expressive is in use there.
-OWN = ("ExpressiveDark", "ExpressiveLight", "kde-expressive", "kde-expressive-dark", "kde-expressive-light", "kwin4_decoration_kde_expressive")
+OWN = (cursors.THEME, "ExpressiveDark", "ExpressiveLight", "kde-expressive", "kde-expressive-dark", "kde-expressive-light", "kwin4_decoration_kde_expressive")
 PREVIOUS = (
     (("kdeglobals", "General", "ColorScheme", "BreezeLight"), ("kdeglobals", "General", "AccentColor", ""),
      ("kdeglobals", "General", "accentColorFromWallpaper", "")),
@@ -271,6 +272,7 @@ PREVIOUS = (
     (("plasmarc", "Theme", "name", "default"),),
     (("kwinrc", "org.kde.kdecoration2", "theme", "Breeze"), ("kwinrc", "org.kde.kdecoration2", "library", "org.kde.breeze")),
     (("gtk-3.0/settings.ini", "Settings", "gtk-theme-name", "Breeze"),),
+    (("kcminputrc", "Mouse", "cursorTheme", "breeze_cursors"),),
 )
 
 
@@ -324,6 +326,34 @@ def apply(mode, gtk, first, recolor=True):
                                "--method", "org.kde.GtkConfig.setGtkTheme", name], stdout=subprocess.DEVNULL).returncode:
         print(f"KDE's GTK settings did not answer: choose {name} yourself under Application Style, GNOME/GTK.")
     print("Applied. Reopen GTK apps to see it there.")
+
+
+def install_cursor(roles, mode, first=False):
+    """Draw the cursor in these colors, and show them if it is in use. Only the very first time switches to it.
+
+    Its size stays the one from System Settings.
+    """
+    # The only folder of the user that plasma-apply-cursortheme, KWin, X11 and GTK all look in.
+    theme = Path.home() / ".icons" / cursors.THEME
+    new = not theme.exists()
+
+    def in_use():
+        return subprocess.run(["kreadconfig6", "--file", "kcminputrc", "--group", "Mouse", "--key", "cursorTheme"],
+                              stdout=subprocess.PIPE, text=True).stdout.strip() == cursors.THEME
+
+    if new and not first and not in_use():
+        return  # leaves it to install.sh, which only switches when there is no cursor yet
+    cursors.write(theme, roles, mode)
+    if not in_use() and not (first and new):
+        return
+    try:
+        # KWin keeps the old pictures of a theme that is already active, so go through Breeze.
+        for name in ("breeze_cursors", cursors.THEME):
+            subprocess.run(["plasma-apply-cursortheme", name], check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    except (subprocess.CalledProcessError, SystemExit):
+        # Otherwise the next try would take Breeze for the user's choice.
+        subprocess.run(["kwriteconfig6", "--file", "kcminputrc", "--group", "Mouse", "--key", "cursorTheme", cursors.THEME])
+        raise
 
 
 def ask(*call):
@@ -545,11 +575,14 @@ def main():
             if args.apply:
                 save_previous(data)
             apply(args.mode, args.gtk, first=args.apply, recolor=args.apply or recolor)
+            install_cursor(roles, args.mode, first=args.apply)  # last, because drawing it takes a moment
         except (subprocess.CalledProcessError, SystemExit) as error:
             # Let the next --sync try again, even if this one stopped at Breeze.
             scheme.unlink()
             subprocess.run(["kwriteconfig6", "--file", "kdeglobals", "--group", "General", "--key", "ColorScheme", name])
             sys.exit(f"Could not switch to KDE Expressive: {error}")
+    else:
+        install_cursor(roles, args.mode)
     if args.sync and (wallpaper(args.mode) != args.image or active_mode() != args.mode):
         os.execv(HERE / "kde-expressive", sys.argv)  # it changed again meanwhile, which systemd does not report
     lock.close()

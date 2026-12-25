@@ -9,6 +9,7 @@ An independent project, not made or endorsed by KDE.
 - **One look everywhere:** KDE and GTK apps, titlebars, the panel and its pop-ups, Kate and Konsole
 - **Follows your wallpaper:** change the picture and the colors change with it
 - **Google's own colors:** the palette comes from Material's 2025 Expressive rules
+- **Its own cursor:** in the color of your wallpaper, and visible on any background
 - **Dark and light**
 
 ## Install
@@ -51,10 +52,18 @@ Both always have the colors of your wallpaper.
 
 | Right away | After reopening the app |
 |---|---|
-| KDE apps, titlebars, panel | GTK apps, code colors in Kate, Konsole |
+| KDE apps, titlebars, panel, cursor | GTK apps, code colors in Kate, Konsole |
 
 KDE Expressive follows the wallpaper of the main screen, and only while its own color scheme is active.
 Installing it clears a custom accent color, which would replace the one from your wallpaper.
+
+## Cursor
+
+![The cursor in four wallpaper colors](previews/cursor.png)
+
+It is pale in dark mode and deep in light mode. A rim around it shows on every other background.
+The size is the one you set under Cursors in System Settings. To use another cursor, choose it there: updates leave it alone.
+Apps that load the cursor themselves, such as older GTK and X11 apps, show new colors after you reopen them.
 
 ## Folder icons (optional)
 
@@ -106,6 +115,7 @@ Updates keep that scheme. To go back, run it with `--type expressive`.
 | `decoration/` | titlebar |
 | `gtk/` | GTK apps |
 | `syntax_theme.py` | Kate and Konsole colors |
+| `cursors.py` | cursor |
 | `icons.py` | folder icons |
 | `material/` | Google's color library, in one file |
 

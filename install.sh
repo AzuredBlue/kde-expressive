@@ -13,7 +13,7 @@ fi
 [[ $mode == dark || $mode == light ]] || { sed -n '2,4s/^# //p' "$0"; exit 1; }
 
 missing=()
-for program in python3 matugen node plasma-apply-colorscheme kwriteconfig6 gdbus busctl; do
+for program in python3 matugen node ksvgtopng plasma-apply-colorscheme plasma-apply-cursortheme kwriteconfig6 gdbus busctl; do
     command -v "$program" >/dev/null || missing+=("$program")
 done
 [[ -d /usr/share/union/styles/breeze ]] || missing+=(union)

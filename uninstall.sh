@@ -73,6 +73,10 @@ if [[ $(kreadconfig6 --group Icons --key Theme) == kde-expressive ]]; then
     "${changer%%$'\n'*}" "$icons" || by_hand Icons
 fi
 
+if [[ $(kreadconfig6 --file kcminputrc --group Mouse --key cursorTheme) == kde-expressive-cursors ]]; then
+    plasma-apply-cursortheme "$(previous cursorTheme breeze_cursors)" || by_hand Cursors
+fi
+
 profile=$data/konsole/Expressive.profile
 if cmp -s "$profile" <(printf '[General]\nName=Expressive\nParent=FALLBACK/\n\n[Appearance]\nColorScheme=Expressive\n'); then
     rm "$profile"
@@ -83,7 +87,8 @@ fi
 
 rm -rf "$data/union/styles/kde-expressive" "$data/plasma/desktoptheme/kde-expressive" "$data/kwin/decorations/kwin4_decoration_kde_expressive" \
     "$data"/themes/Expressive{Dark,Light} "$data/icons/kde-expressive" "$data/kde-expressive" \
-    "$data"/plasma/look-and-feel/kde-expressive-{dark,light}
+    "$data"/plasma/look-and-feel/kde-expressive-{dark,light} "$HOME"/.icons/kde-expressive-cursors{,.new}
+rmdir "$HOME/.icons" 2>/dev/null || true
 rm -f "$data"/color-schemes/Expressive{Dark,Light}.colors "$data"/org.kde.syntax-highlighting/themes/kde-expressive-{dark,light}.theme \
     "$data/konsole/Expressive.colorscheme" "$config/gtk-4.0/kde-expressive.css"
 echo "Done. Reopen your apps. You can delete this folder now."
