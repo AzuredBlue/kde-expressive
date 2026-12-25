@@ -131,6 +131,11 @@ graphicsview itemviewitem:highlighted {
     background-color: var(--track);
 }
 
+/* Stronger than in lists, because a pale tile gets lost behind a large icon. */
+tabwidget graphicsview itemviewitem:hovered {
+    background-color: var(--state-press);
+}
+
 /* Lighter than the folder icons in dark mode and darker in light mode, where Dolphin writes the name in white.
  * The same with and without focus, which Union does not tell apart: kde-expressive has Dolphin keep one text color. */
 tabwidget graphicsview itemviewitem:highlighted {
