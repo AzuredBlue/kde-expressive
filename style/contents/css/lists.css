@@ -131,6 +131,14 @@ graphicsview itemviewitem:highlighted {
     background-color: var(--track);
 }
 
+/* Dolphin leaves only 2px around an icon and clips the tile there. Use all of it, with corners small enough
+ * for a thumbnail to stay inside. The bottom keeps its inset, which separates rows in the details view. */
+tabwidget graphicsview itemviewitem {
+    inset-top: 0px;
+    inset-right: 0px;
+    border-radius: var(--shape-s);
+}
+
 /* Stronger than in lists, because a pale tile gets lost behind a large icon. */
 tabwidget graphicsview itemviewitem:hovered {
     background-color: var(--state-press);
