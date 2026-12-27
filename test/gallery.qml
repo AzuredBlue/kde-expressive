@@ -32,6 +32,7 @@ QQC2.ApplicationWindow {
             QQC2.Button { text: "Disabled"; enabled: false }
             QQC2.ToolButton { icon.name: "edit-copy" }
             QQC2.ToolButton { icon.name: "format-text-bold"; checkable: true; checked: true }
+            QQC2.Button { text: "On + press"; checkable: true; checked: true; down: true }
         }
         RowLayout {
             spacing: 10

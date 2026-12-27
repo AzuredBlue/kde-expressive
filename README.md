@@ -152,6 +152,7 @@ Konsole keeps your chosen profile. Choose Expressive as the default profile to u
 | `material/` | Google's color library, in one file, and symbols |
 
 `test/render.sh out/` draws every control in dark and light without touching your desktop.
+`python3 -B test/contrast.py` checks text contrast in both modes across eight wallpaper colors.
 After a change, run `./install.sh`. For the titlebar, choose Breeze under Window Decorations first, because KWin remembers the old files.
 
 ## License

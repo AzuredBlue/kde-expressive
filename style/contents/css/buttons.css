@@ -38,6 +38,19 @@ toolbutton.raised {
         background-color: mix(var(--secondary-container), var(--on-secondary-container), var(--press));
     }
 
+    /* Keep the checked label on its accent fill while the pointer is down. */
+    &:checked:hovered {
+        background-color: mix(var(--primary), var(--on-primary), 0.04);
+    }
+
+    &:checked:pressed {
+        background-color: mix(var(--primary), var(--on-primary), 0.08);
+    }
+
+    &:checked:visual-focus {
+        border: 2px solid var(--on-primary);
+    }
+
     &:disabled {
         border: none;
         background-color: var(--disabled-container);

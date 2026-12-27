@@ -71,7 +71,10 @@ int main(int argc, char **argv)
     row({normal, def, checked, flat, icon, menuButton, disabled(new QPushButton("Disabled"))});
     row({button("Hover", QStyle::State_MouseOver | QStyle::State_Raised),
          button("Pressed", QStyle::State_Sunken | QStyle::State_MouseOver),
-         button("Focus", QStyle::State_HasFocus | QStyle::State_KeyboardFocusChange | QStyle::State_Raised)});
+         button("Focus", QStyle::State_HasFocus | QStyle::State_KeyboardFocusChange | QStyle::State_Raised),
+         button("On + hover", QStyle::State_On | QStyle::State_MouseOver),
+         button("On + press", QStyle::State_On | QStyle::State_Sunken | QStyle::State_MouseOver),
+         button("On + focus", QStyle::State_On | QStyle::State_HasFocus | QStyle::State_KeyboardFocusChange)});
 
     auto tool = [](const char *name, bool on, Qt::ToolButtonStyle s = Qt::ToolButtonIconOnly) {
         auto t = new QToolButton;

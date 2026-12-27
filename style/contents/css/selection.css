@@ -80,7 +80,7 @@ switchdelegate {
         width: 48px;
         height: 28px;
         border-radius: 14px;
-        border: 2px solid var(--outline);
+        border: 2px solid mix(var(--field), var(--on-surface-variant), 0.7);
         background-color: var(--field);
 
         & > handle {
