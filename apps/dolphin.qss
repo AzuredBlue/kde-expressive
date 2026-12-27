@@ -10,3 +10,8 @@ KFilePlacesView {
     background-color: palette(window);
     border: none;
 }
+
+/* Reclaim the few pixels that make the floating count elide even short totals. */
+DolphinStatusBar KSqueezedTextLabel {
+    margin-right: -4px;
+}

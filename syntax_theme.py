@@ -20,7 +20,7 @@ STYLES = {
 }
 
 EDITOR = {
-    "BackgroundColor": "surface", "CodeFolding": "surface_container_highest", "BracketMatching": "secondary_container",
+    "BackgroundColor": "surface", "CodeFolding": "surface_container_highest", "BracketMatching": "bracket",
     "CurrentLine": "surface_container_low", "IconBorder": "surface_container_low", "IndentationLine": "outline_variant",
     "LineNumbers": "on_surface_variant", "CurrentLineNumber": "primary", "MarkBookmark": "primary",
     "MarkBreakpointActive": "error", "MarkBreakpointReached": "orange", "MarkBreakpointDisabled": "outline",
@@ -64,6 +64,11 @@ def shared(roles, tint):
 
 def build(roles, name, tint):
     colors = palette(roles, tint)
+    # Matched brackets keep their syntax color, unlike selected text.
+    surface, selection = colors["surface"], colors["secondary_container"]
+    colors["bracket"] = "#" + "".join(
+        f"{(3 * int(surface[i:i + 2], 16) + 2 * int(selection[i:i + 2], 16)) // 5:02x}" for i in (1, 3, 5)
+    )
     styles = {}
     for style, spec in STYLES.items():
         role, *flags = spec.split()

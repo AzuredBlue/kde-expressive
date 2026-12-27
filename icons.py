@@ -241,6 +241,10 @@ def main():
         for name, (waves, depth, sign, small_sign, color) in MESSAGES.items():
             large[name] = shape(wavy(waves, depth), sign, color, "Background")
             small[name] = line(small_sign, color)
+            # Kirigami inline messages use emblems, even at small sizes on high-DPI screens.
+            if name != "dialog-question":
+                emblem = name.replace("dialog-", "emblem-")
+                small[emblem] = large[emblem] = small[name]
             small[f"{name}-symbolic"] = large[f"{name}-symbolic"] = line(small_sign)
     if "files" in args.only:
         for name, sign in file_types().items():
