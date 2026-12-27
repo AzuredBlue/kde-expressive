@@ -1,51 +1,63 @@
-/* Progress bars, sliders and scroll bars. */
-
-/* Horizontal bars are drawn as a bottom border, which leaves room for the
- * QtWidgets percentage above the line instead of on top of it.
- * Round ends smudge when drawn this way. */
+/* Keep the percentage above the meter, outside the inset paint area. */
 progressbar {
     padding: 0px;
     inset: 0px;
     border: none;
-    border-radius: 0px;
-    background-color: transparent;
-    text-alignment: item end start 0;
+    border-radius: 4px;
+    background-color: var(--track);
 
     & > track,
     & > chunk {
         border: none;
-        border-radius: 0px;
-        background-color: transparent;
+        border-radius: 4px;
+        background-color: var(--primary);
     }
 
     &.horizontal {
-        height: 28px;
-        border-bottom: 8px solid var(--track);
+        height: 8px;
+        inset-top: 20px;
 
         & > track,
         & > chunk {
-            border-bottom: 8px solid var(--primary);
+            inset-top: 20px;
         }
 
-        &:disabled {
-            border-bottom: 8px solid var(--disabled-container);
-
-            & > track,
-            & > chunk {
-                border-bottom: 8px solid var(--disabled-content);
-            }
-        }
+        padding-bottom: 20px;
+        text-alignment: content end start 0;
     }
 
     &.vertical {
-        width: 44px;
-        border-left: 8px solid var(--track);
-        text-alignment: item center center 0;
+        width: 8px;
+        inset-right: 36px;
 
         & > track,
         & > chunk {
-            border-left: 8px solid var(--primary);
+            inset-right: 36px;
         }
+
+        padding-left: 36px;
+        text-alignment: content center center 0;
+    }
+
+    &:disabled {
+        background-color: var(--disabled-container);
+
+        & > track,
+        & > chunk {
+            background-color: var(--disabled-content);
+        }
+    }
+}
+
+/* Qt Quick draws no percentage. */
+applicationwindow progressbar.horizontal {
+    height: 8px;
+    inset: 0px;
+    padding: 0px;
+
+    & > track,
+    & > chunk {
+        inset: 0px;
     }
 }
 

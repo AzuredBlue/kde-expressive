@@ -21,7 +21,7 @@ STYLES = {
 
 EDITOR = {
     "BackgroundColor": "surface", "CodeFolding": "surface_container_highest", "BracketMatching": "secondary_container",
-    "CurrentLine": "surface_container_low", "IconBorder": "surface", "IndentationLine": "outline_variant",
+    "CurrentLine": "surface_container_low", "IconBorder": "surface_container_low", "IndentationLine": "outline_variant",
     "LineNumbers": "on_surface_variant", "CurrentLineNumber": "primary", "MarkBookmark": "primary",
     "MarkBreakpointActive": "error", "MarkBreakpointReached": "orange", "MarkBreakpointDisabled": "outline",
     "MarkExecution": "outline", "MarkWarning": "orange", "MarkError": "error", "ModifiedLines": "orange",
@@ -47,7 +47,7 @@ def palette(roles, tint):
 def terminal(roles, name, tint):
     """A color scheme for Konsole and the terminal inside Dolphin and Kate."""
     colors = palette(roles, tint)
-    entries = {"Background": "surface", "BackgroundIntense": "surface", "Foreground": "on_surface", "ForegroundIntense": "on_surface"}
+    entries = {"Background": "surface_container_low", "BackgroundIntense": "surface_container_low", "Foreground": "on_surface", "ForegroundIntense": "on_surface"}
     entries |= {f"Color{i}": role for i, role in enumerate(TERMINAL)}
     entries |= {f"Color{i}Intense": role for i, role in enumerate(TERMINAL_INTENSE)}
     out = [f"[General]\nDescription={name}\nOpacity=1\n"]

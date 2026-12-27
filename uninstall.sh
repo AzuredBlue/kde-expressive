@@ -48,8 +48,19 @@ if [[ $(kreadconfig6 "${titlebar[@]}" --key theme) == kwin4_decoration_kde_expre
 fi
 konsole=(--file konsolerc --group "Desktop Entry" --key DefaultProfile)
 if [[ $(kreadconfig6 "${konsole[@]}") == Expressive.profile ]]; then
-    kwriteconfig6 "${konsole[@]}" --delete
+    old_profile=$(previous DefaultProfile "")
+    if [[ -n $old_profile ]]; then
+        kwriteconfig6 "${konsole[@]}" "$old_profile"
+    else
+        kwriteconfig6 "${konsole[@]}" --delete
+    fi
 fi
+for app in dolphin kcalc; do
+    launcher=org.kde.$app.desktop
+    if cmp -s "$data/applications/$launcher" "$data/kde-expressive/$launcher"; then
+        rm "$data/applications/$launcher"
+    fi
+done
 undo_gtk
 undo_icons
 undo_cursor

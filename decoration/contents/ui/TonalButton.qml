@@ -43,7 +43,7 @@ DecorationButton {
 
     onPressedChanged: root.pressedGroup = pressed ? group : null
 
-    Behavior on width { SpringAnimation { spring: 6; damping: 0.35; epsilon: 0.25 } }
+    Behavior on width { enabled: root.moving; SpringAnimation { spring: 6; damping: 0.35; epsilon: 0.25 } }
 
     Rectangle {
         anchors.fill: parent
@@ -54,17 +54,17 @@ DecorationButton {
         topRightRadius: button.last ? button.outer : button.inner
         bottomRightRadius: topRightRadius
 
-        Behavior on color { ColorAnimation { duration: 150 } }
-        Behavior on topLeftRadius { SpringAnimation { spring: 6; damping: 0.35; epsilon: 0.25 } }
-        Behavior on topRightRadius { SpringAnimation { spring: 6; damping: 0.35; epsilon: 0.25 } }
+        Behavior on color { ColorAnimation { duration: root.duration } }
+        Behavior on topLeftRadius { enabled: root.moving; SpringAnimation { spring: 6; damping: 0.35; epsilon: 0.25 } }
+        Behavior on topRightRadius { enabled: root.moving; SpringAnimation { spring: 6; damping: 0.35; epsilon: 0.25 } }
     }
 
     Image {
         anchors.centerIn: parent
-        scale: button.pressed ? 0.9 : button.hovered ? 1.12 : 1
-        rotation: button.closes && button.hovered ? 90 : 0
-        Behavior on scale { SpringAnimation { spring: 5; damping: 0.4; epsilon: 0.01 } }
-        Behavior on rotation { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
+        scale: !root.moving ? 1 : button.pressed ? 0.9 : button.hovered ? 1.12 : 1
+        rotation: root.moving && button.closes && button.hovered ? 90 : 0
+        Behavior on scale { enabled: root.moving; SpringAnimation { spring: 5; damping: 0.4; epsilon: 0.01 } }
+        Behavior on rotation { NumberAnimation { duration: root.duration * 1.5; easing.type: Easing.OutCubic } }
         width: 24
         height: 24
         sourceSize: Qt.size(48, 48)

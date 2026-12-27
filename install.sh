@@ -158,6 +158,8 @@ if [[ $splash == n ]]; then options+=(--no-splash); fi
 echo "Making the colors and switching to them. This takes a few seconds."
 ./kde-expressive --follow --apply --mode "$mode" "${options[@]}" >/dev/null  # problems still show
 
+python3 apps/launchers.py "$data"
+
 if any_icons; then
     parts=()
     if [[ $folders == y ]]; then parts+=(folders); fi

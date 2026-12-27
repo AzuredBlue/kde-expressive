@@ -120,16 +120,27 @@ Updates keep that scheme. To go back, run it with `--type expressive`.
 
 ## Known limits
 
-- Controls do not animate, because Union has no transitions yet.
+- Titlebar buttons and GTK controls animate. Union does not yet support transitions for KDE controls.
 - The theme color follows the wallpaper's overall tone. A pink rose on a grey background can give violet.
 - Apps with their own color scheme still get a titlebar in the system's colors.
 - Windows that draw their own titlebar keep it.
+
+## Dolphin and KCalc
+
+The installer adds local copies of the standard Dolphin and KCalc launchers so Qt can load
+the rounded file view and the calculator keypad styles. Existing custom launchers stay untouched.
+Close all windows of each app and reopen it from the application menu to see the changes.
+Starting the executable directly skips these two styles. Run the installer again to refresh the
+copies after a package update. Uninstalling removes copies that you have left unchanged.
+
+Konsole keeps your chosen profile. Choose Expressive as the default profile to use the matching terminal colors.
 
 ## Changing it
 
 | File | What it holds |
 |---|---|
 | `style/contents/css/` | KDE apps. Sizes and strengths are in `tokens.css` |
+| `apps/` | Dolphin and KCalc launchers and Qt stylesheets |
 | `plasma_theme.py` | panel, pop-ups and their controls |
 | `decoration/` | titlebar |
 | `gtk/` | GTK apps |

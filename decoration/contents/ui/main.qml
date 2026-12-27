@@ -1,10 +1,13 @@
 import QtQuick
+import org.kde.kirigami as Kirigami
 import org.kde.kwin.decoration
 
 /* The window's tinted frame: a tall title bar and a thin edge, in one color with the window. */
 Decoration {
     id: root
 
+    readonly property int duration: Kirigami.Units.shortDuration
+    readonly property bool moving: duration > 1
     readonly property bool active: decoration.client.active
     readonly property bool maximized: decoration.client.maximized
     // Not from DecorationOptions: KWin does not update that in windows that are already open.
@@ -32,7 +35,7 @@ Decoration {
         opacity: root.active ? 1 : 0.6
         source: "shadow.svg"
         border { left: 60; right: 60; top: 60; bottom: 60 }
-        Behavior on opacity { NumberAnimation { duration: 200 } }
+        Behavior on opacity { NumberAnimation { duration: root.duration * 2 } }
     }
 
     Rectangle {
@@ -79,7 +82,7 @@ Decoration {
                 font.weight: root.active ? Math.max(options.titleFont.weight, Font.DemiBold) : options.titleFont.weight
                 color: root.ink
                 opacity: root.active ? 1 : 0.72
-                Behavior on opacity { NumberAnimation { duration: 150 } }
+                Behavior on opacity { NumberAnimation { duration: root.duration } }
                 elide: Text.ElideMiddle
                 renderType: Text.NativeRendering
             }

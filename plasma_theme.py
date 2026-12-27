@@ -66,7 +66,7 @@ class Svg:
             "bottomright": (far, far, r, r, f"M{r} 0A{r} {r} 0 0 1 0 {r}V{i}A{i} {i} 0 0 0 {i} 0Z"),
             "top": (r, 0, c, r, f"M0 0H{c}V{w}H0Z"), "bottom": (r, far, c, r, f"M0 {i}H{c}V{r}H0Z"),
             "left": (0, r, r, c, f"M0 0H{w}V{c}H0Z"), "right": (far, r, r, c, f"M{i} 0H{r}V{c}H{i}Z"),
-            "center": (r, r, c, c, ""),
+            "center": (r, r, c, c, "M0 0"),
         }
         for name, (x, y, wide, high, d) in pieces.items():
             # The invisible box gives every piece its full size.
@@ -88,7 +88,7 @@ class Svg:
                 name = row + column or "center"
                 self.parts.append(f'<g id="{prefix}-{name}" transform="translate({x} {y + self.y})">'
                                   f'<path d="M0 0H{wide}V{high}H0Z" style="fill:#000;fill-opacity:0"/>'
-                                  f'<path d="{drawn.get(name, "")}" transform="translate({gap if column == "left" else 0} 0)" class="ColorScheme-{color}" style="fill:currentColor"/></g>')
+                                  f'<path d="{drawn.get(name, "M0 0")}" transform="translate({gap if column == "left" else 0} 0)" class="ColorScheme-{color}" style="fill:currentColor"/></g>')
         self.hints(f"{prefix}-hint", "margin", margin)
         self.y += 18
 
@@ -188,20 +188,18 @@ def surface(radius, margin, thick=None, shadow=True, tint=0):
 
 def view_item():
     svg = Svg()
-    svg.frame("normal", 12, "Text", 0, margin=(5, 10))
-    # The launcher also draws its current category with this one.
-    svg.frame("hover", 14, "Highlight", 0.19, margin=(5, 10))
-    svg.frame("selected", 10, "Highlight", 0.33, margin=(5, 10))
-    svg.frame("selected+hover", 10, "Highlight", 0.4, margin=(5, 10))
+    # Keep the contour still as the launcher moves from hover to selection.
+    for state, strength in (("normal", 0), ("hover", 0.19), ("selected", 0.30), ("selected+hover", 0.38)):
+        svg.frame(state, 12, "Highlight", strength, margin=(6, 12))
     return svg.render()
 
 
 def list_item():
     svg = Svg()
-    svg.frame("normal", 12, "Text", 0, margin=(6, 10))
-    svg.frame("hover", 12, "Highlight", 0.12)
-    svg.frame("pressed", 12, "Highlight", 0.24, margin=(6, 10))
-    svg.frame("section", 8, "Text", 0.05, margin=(6, 10))
+    svg.frame("normal", 12, "Text", 0, margin=(6, 12))
+    svg.frame("hover", 12, "Highlight", 0.12, margin=(6, 12))
+    svg.frame("pressed", 12, "Highlight", 0.24, margin=(6, 12))
+    svg.frame("section", 8, "Text", 0.05, margin=(6, 12))
     return svg.render()
 
 
@@ -359,7 +357,7 @@ def write(folder):
     # Plasma looks in these variants first, depending on blur and transparency settings.
     for variant in ("", "solid/", "opaque/", "translucent/"):
         files[variant + "widgets/panel-background.svg"] = surface(16, 4, thick=8)
-        files[variant + "dialogs/background.svg"] = surface(28, (12, 14), tint=0.055)
+        files[variant + "dialogs/background.svg"] = surface(28, 16, tint=0.055)
         files[variant + "widgets/tooltip.svg"] = surface(16, (6, 14))
     for name, content in files.items():
         path = folder / name

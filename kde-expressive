@@ -274,7 +274,7 @@ theme=kwin4_decoration_kde_expressive
 
 
 # What uninstall.sh puts back: file, group, key and Plasma's default. The first key of a line tells if KDE Expressive is in use there.
-OWN = (cursors.THEME, "ExpressiveDark", "ExpressiveLight", "kde-expressive", "kde-expressive-dark", "kde-expressive-light", "kwin4_decoration_kde_expressive")
+OWN = ("Expressive.profile", cursors.THEME, "ExpressiveDark", "ExpressiveLight", "kde-expressive", "kde-expressive-dark", "kde-expressive-light", "kwin4_decoration_kde_expressive")
 PREVIOUS = (
     (("kdeglobals", "General", "ColorScheme", "BreezeLight"), ("kdeglobals", "General", "AccentColor", ""),
      ("kdeglobals", "General", "accentColorFromWallpaper", "")),
@@ -283,6 +283,7 @@ PREVIOUS = (
     (("kdeglobals", "KDE", "DefaultLightLookAndFeel", ""),),
     (("kdeglobals", "KDE", "DefaultDarkLookAndFeel", ""),),
     (("plasmarc", "Theme", "name", "default"),),
+    (("konsolerc", "Desktop Entry", "DefaultProfile", ""),),
     (("kwinrc", "org.kde.kdecoration2", "theme", "Breeze"), ("kwinrc", "org.kde.kdecoration2", "library", "org.kde.breeze")),
     (("gtk-3.0/settings.ini", "Settings", "gtk-theme-name", "Breeze"),),
     (("kcminputrc", "Mouse", "cursorTheme", "breeze_cursors"),),

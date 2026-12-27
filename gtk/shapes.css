@@ -3,6 +3,7 @@
 button {
     border-radius: 16px;
     font-weight: normal;
+    transition: background-color 140ms ease-out, color 140ms ease-out, border-radius 160ms ease-out;
 }
 
 headerbar {

@@ -1,0 +1,12 @@
+/* The viewport paints a square all the way to its edge. Inset it inside
+   the 14px corner, leaving enough room for the selection outline. */
+KItemListContainer {
+    background-color: palette(base);
+    border: 5px solid palette(base);
+    border-radius: 14px;
+}
+
+KFilePlacesView {
+    background-color: palette(window);
+    border: none;
+}

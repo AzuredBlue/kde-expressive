@@ -228,9 +228,9 @@ def main():
     if "folders" in args.only:
         for icons, place in (small, PLACES["small"]), (large, PLACES["places"]):
             for names, sign in SYMBOLS.items():
-                icons |= dict.fromkeys(names.split(), SVG.format(top=FOLDER_TOP, back=BACK, place=place, symbol=sign))
+                icons |= dict.fromkeys(names.split(), SVG.format(top=FOLDER_TOP, back=BACK, place=place, symbol=sign or "M0 0"))
             icons["user-desktop-symbolic"] = SYMBOLIC.format(symbol=SYMBOLS["user-desktop folder-desktop"])
-            plain = SVG.format(top=FOLDER_TOP, back=BACK, place=place, symbol="")
+            plain = SVG.format(top=FOLDER_TOP, back=BACK, place=place, symbol="M0 0")
             icons |= {f"folder-{name}": plain.replace("currentColor", color) for name, color in COLORS.items()}
     if "power" in args.only:
         for names, (waves, depth, sign) in POWER.items():
