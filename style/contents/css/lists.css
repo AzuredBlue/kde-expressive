@@ -143,9 +143,11 @@ tabwidget graphicsview itemviewitem:highlighted {
     background-color: mix(var(--primary), var(--surface), 0.12);
 }
 
+/* Like the tile of a file. Only one file has it, so it needs no gap below, and names stay clear of the line. */
 graphicsview focusframe {
-    border: 1px solid var(--outline);
-    border-radius: var(--shape-m);
+    border: var(--focus-ring);
+    border-radius: var(--shape-s);
+    inset: 0px;
 
     &:highlighted {
         border: none;

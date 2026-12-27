@@ -52,20 +52,19 @@ progressbar {
 slider,
 rangeslider {
     border: none;
-    border-radius: 6px;
+    border-radius: 8px;
     background-color: var(--track);
 
     & > fill {
         border: none;
-        border-radius: 6px;
+        border-radius: 8px;
         background-color: var(--primary);
     }
 
     & > handle {
-        border: none;
-        border-radius: 2px;
-        /* The gap between track and handle. QtWidgets ignores it. */
-        box-shadow: 0px 0px 0px 4px var(--surface-container);
+        border: 4px solid var(--surface-container);
+        border-radius: 6px;
+        box-shadow: none;
         background-color: var(--primary);
     }
 
@@ -79,20 +78,20 @@ rangeslider {
     }
 
     &.horizontal {
-        height: 12px;
+        height: 16px;
 
         & > handle {
-            width: 4px;
-            height: 26px;
+            width: 12px;
+            height: 36px;
         }
     }
 
     &.vertical {
-        width: 12px;
+        width: 16px;
 
         & > handle {
-            width: 26px;
-            height: 4px;
+            width: 36px;
+            height: 12px;
         }
     }
 
@@ -100,7 +99,9 @@ rangeslider {
         outline: var(--focus-ring);
     }
 
-    &:pressed > handle {
+    &:pressed > handle,
+    & > handle:pressed {
+        border: 3px solid var(--surface-container);
         background-color: var(--primary);
     }
 
@@ -115,13 +116,62 @@ rangeslider {
         }
 
         & > handle {
-            box-shadow: 0px 0px 0px 4px var(--surface-container);
+            border: 4px solid var(--surface-container);
+        }
+    }
+}
+
+/* The range slider's fill can be detached from its Union parent. The other
+ * fill elements (slider and delay button) already use the same accent. */
+fill {
+    background-color: var(--primary);
+
+    &:disabled {
+        background-color: mix(var(--surface), var(--on-surface), 0.38);
+    }
+}
+
+/* Qt Quick supports a gap made with a shadow, avoiding the antialiased edge
+ * of a thick border. Qt Widgets needs the border above to draw the gap. */
+applicationwindow slider,
+applicationwindow rangeslider {
+    &.horizontal > handle,
+    &.vertical > handle {
+        border: none;
+        border-radius: 2px;
+        box-shadow: 0px 0px 0px 4px var(--surface-container);
+    }
+
+    &.horizontal > handle {
+        width: 4px;
+        height: 28px;
+
+        &:pressed {
+            width: 6px;
+            height: 30px;
+        }
+    }
+
+    &.vertical > handle {
+        width: 28px;
+        height: 4px;
+
+        &:pressed {
+            width: 30px;
+            height: 6px;
         }
     }
 }
 
 scrollbar {
     background-color: transparent;
+    /* Keep a 20px target as the thumb grows. */
+    padding: 8px;
+
+    &:hovered,
+    &:pressed {
+        padding: 6px;
+    }
 
     &.horizontal,
     &.vertical {
@@ -131,11 +181,11 @@ scrollbar {
     & > handle {
         border: none;
         border-radius: 4px;
-        background-color: modify-color(var(--on-surface-variant) set-alpha 0.65);
+        background-color: modify-color(var(--on-surface-variant) set-alpha 0.68);
 
         &:hovered {
             border: none;
-            background-color: modify-color(var(--on-surface-variant) set-alpha 0.8);
+            background-color: modify-color(var(--primary) set-alpha 0.78);
         }
 
         &:pressed {

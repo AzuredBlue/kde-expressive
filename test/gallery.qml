@@ -56,6 +56,13 @@ QQC2.ApplicationWindow {
             spacing: 16
             QQC2.Slider { value: 0.6; Layout.preferredWidth: 260 }
             QQC2.ProgressBar { value: 0.6; Layout.preferredWidth: 260 }
+            QQC2.Slider { value: 0.4; pressed: true; Layout.preferredWidth: 260 }
+        }
+        RowLayout {
+            spacing: 16
+            QQC2.RangeSlider { first.value: 0.2; second.value: 0.8; Layout.preferredWidth: 260 }
+            QQC2.ScrollBar { orientation: Qt.Horizontal; size: 0.5; Layout.preferredWidth: 180 }
+            QQC2.ScrollBar { orientation: Qt.Horizontal; size: 0.5; pressed: true; Layout.preferredWidth: 180 }
         }
         QQC2.TabBar {
             Layout.fillWidth: true

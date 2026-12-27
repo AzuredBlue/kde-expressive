@@ -21,6 +21,8 @@ toolbutton.raised {
     &:visual-focus {
         border: var(--focus-ring);
         outline: none;
+        background-color: var(--field);
+        color: var(--on-surface);
     }
 
     &:checked {
@@ -120,6 +122,8 @@ combobox.flat {
     &:visual-focus {
         border: var(--focus-ring);
         outline: none;
+        background-color: var(--field);
+        color: var(--on-surface);
     }
 
     &:checked,
@@ -157,4 +161,16 @@ combobox.flat {
 
 toolseparator {
     background-color: var(--outline-variant);
+}
+
+/* Qt Quick can draw outside the button. Qt Widgets clips an outer ring. */
+applicationwindow button,
+applicationwindow roundbutton,
+applicationwindow delaybutton,
+applicationwindow combobox,
+applicationwindow toolbutton {
+    &:visual-focus {
+        border: 2px solid var(--surface-container);
+        outline: var(--focus-ring);
+    }
 }

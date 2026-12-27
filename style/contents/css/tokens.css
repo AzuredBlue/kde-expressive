@@ -20,14 +20,14 @@
     --field: mix(var(--surface-container), var(--primary), 0.14);
     --menu: mix(var(--surface-container-high), var(--primary), 0.12); /* QtWidgets draws no shadow, so the fill sets menus apart */
     --track: mix(var(--surface-container), var(--primary), 0.3);
-    --focus-ring: 2px solid var(--secondary);
+    --focus-ring: 2px solid var(--primary);
 
     /* Breeze variables */
     --corner-radius: var(--shape-s);
     --highlight-color: var(--primary);
     --highlight-text-color: var(--on-primary);
     --highlight-hover-color: var(--state-hover);
-    --focus-color: var(--secondary);
+    --focus-color: var(--primary);
     --focus-outline: var(--focus-ring);
     --window-border-color: var(--outline-variant);
     --window-active-border-color: var(--outline-variant);

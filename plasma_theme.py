@@ -283,18 +283,18 @@ def switch():
 
 def slider():
     svg = Svg()
-    svg.frame("groove", 5, "Highlight", 0.3, margin=5)
-    svg.frame("groove-highlight", 5, "Highlight", margin=4)  # at 0 the fill stays inside the gap
-    svg.part("hint-handle-size", 4, 22, (4, 22), "Text", 0)
+    svg.frame("groove", 7, "Highlight", 0.3, margin=7)
+    svg.frame("groove-highlight", 7, "Highlight", margin=4)  # at 0 the fill stays inside the gap
+    svg.part("hint-handle-size", 4, 28, (4, 28), "Text", 0)
     for axis, turn in (("horizontal", 1), ("vertical", -1)):
         # The handle brings its own gap, in the background color.
-        (w, h), (gap_w, gap_h), (bar_w, bar_h) = (size[::turn] for size in ((12, 22), (12, 10), (4, 22)))
+        (w, h), (gap_w, gap_h), (bar_w, bar_h) = (size[::turn] for size in ((14, 28), (14, 14), (4, 28)))
         svg.parts.append(f'<g id="{axis}-slider-handle" transform="translate(60 {svg.y})"><path d="M0 0H{w}V{h}H0Z" style="fill:#000;fill-opacity:0"/>'
                          f'<rect x="{(w - gap_w) / 2}" y="{(h - gap_h) / 2}" width="{gap_w}" height="{gap_h}" class="ColorScheme-Background" style="fill:currentColor"/>'
                          f'<rect x="{(w - bar_w) / 2}" y="{(h - bar_h) / 2}" width="{bar_w}" height="{bar_h}" rx="2" class="ColorScheme-Highlight" style="fill:currentColor"/></g>')
         svg.y += h + 4
-        for state, width, box, opacity in (("hover", 6, 6, 1), ("focus", 10, 10, 0.3)):
-            svg.part(f"{axis}-slider-{state}", *(width, 22)[::turn], (box, 22)[::turn], "Highlight", opacity)
+        for state, width, box, opacity in (("hover", 6, 6, 1), ("focus", 10, 10, 0.48)):
+            svg.part(f"{axis}-slider-{state}", *(width, 28)[::turn], (box, 28)[::turn], "Highlight", opacity)
     return svg.render()
 
 
@@ -302,8 +302,10 @@ def scroll_bar():
     svg = Svg()
     for prefix, color, opacity in (("slider", "Highlight", 0.45), ("mouseover-slider", "Highlight", 1),
                                    ("background-vertical", "Text", 0), ("background-horizontal", "Text", 0)):
-        svg.frame(prefix, 2, color, opacity)
-        svg.hints(f"{prefix}-hint", "inset", 6)
+        # Keep the same total width when the thumb grows from 4 to 8 px.
+        radius = 4 if prefix == "mouseover-slider" else 2
+        svg.frame(prefix, radius, color, opacity)
+        svg.hints(f"{prefix}-hint", "inset", 8 - radius)
         svg.y += 10
     svg.part("hint-scrollbar-size", 4, 4, (4, 4), "Text", 0)
     return svg.render()
