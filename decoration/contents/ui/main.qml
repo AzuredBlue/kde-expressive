@@ -64,7 +64,10 @@ Decoration {
                 anchors.verticalCenter: parent.verticalCenter
                 text: decoration.client.caption
                 textFormat: Text.PlainText
-                font: options.titleFont
+                font.family: options.titleFont.family
+                font.pointSize: options.titleFont.pointSize
+                font.italic: options.titleFont.italic
+                font.weight: root.active ? Math.max(options.titleFont.weight, Font.DemiBold) : options.titleFont.weight
                 color: root.ink
                 opacity: root.active ? 1 : 0.72
                 Behavior on opacity { NumberAnimation { duration: 150 } }

@@ -1,6 +1,6 @@
 /* Push buttons are filled tonal and tool buttons are icon buttons. Pressing or checking
- * tightens the corners, as in Material 3 Expressive. There is no filled style for a main
- * button: Union marks every button that could become the default as :highlighted. */
+ * tightens the corners, as in Material 3 Expressive. Union marks every potential default
+ * as :highlighted, so only explicit dialog roles get a stronger fill. */
 
 button,
 roundbutton,
@@ -58,6 +58,7 @@ toolbutton.raised {
 button,
 roundbutton,
 delaybutton {
+    font-weight: 500;
     padding-left: 16px;
     padding-right: 16px;
 
@@ -156,6 +157,44 @@ combobox.flat {
             border: none;
             background: none;
         }
+    }
+}
+
+/* Use explicit dialog roles. Ordinary auto-default buttons keep their tonal fill. */
+button[role="accept"],
+button[role="apply"] {
+    background-color: var(--primary);
+    color: var(--on-primary);
+
+    &:hovered {
+        background-color: mix(var(--primary), var(--on-primary), var(--hover));
+    }
+
+    &:pressed {
+        background-color: mix(var(--primary), var(--on-primary), var(--press));
+    }
+
+    &:disabled {
+        background-color: var(--disabled-container);
+        color: var(--disabled-content);
+    }
+}
+
+button[role="destructive"] {
+    background-color: var(--error-container);
+    color: var(--on-error-container);
+
+    &:hovered {
+        background-color: mix(var(--error-container), var(--on-error-container), var(--hover));
+    }
+
+    &:pressed {
+        background-color: mix(var(--error-container), var(--on-error-container), var(--press));
+    }
+
+    &:disabled {
+        background-color: var(--disabled-container);
+        color: var(--disabled-content);
     }
 }
 

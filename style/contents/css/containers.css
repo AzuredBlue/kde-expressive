@@ -69,6 +69,7 @@ tabbutton.immutable {
 
     &:checked,
     &:highlighted {
+        font-weight: 600;
         border: none;
         border-radius: var(--shape-full);
         background-color: var(--secondary-container);
@@ -216,28 +217,31 @@ menubaritem {
 
 tooltip {
     border: none;
-    border-radius: var(--shape-xs);
+    border-radius: var(--shape-full);
+    padding: 7px 14px 7px 14px;
     background-color: var(--inverse-surface);
     color: var(--inverse-on-surface);
-    box-shadow: none;
+    box-shadow: 0px 2px 6px 0px rgba(0, 0, 0, 0.18);
 }
 
 dialog {
     border: none;
     border-radius: 28px;
-    padding: 16px;
+    padding: 12px 24px 12px 24px;
+    spacing: 8px;
     background-color: var(--surface-container-high);
     color: var(--on-surface);
+    box-shadow: 0px 6px 18px 0px rgba(0, 0, 0, 0.24);
 
-    /* In line with the content, clear of the round corners */
     .header {
-        padding: 16px;
-        padding-bottom: 0px;
+        padding: 22px 24px 0px 24px;
+        font-size: 155%;
+        font-weight: 600;
     }
 
     dialogbuttonbox {
-        padding: 16px;
-        padding-top: 0px;
+        padding: 0px 24px 20px 24px;
+        spacing: 10px;
     }
 }
 
@@ -390,8 +394,19 @@ statusbar {
     background-color: var(--surface-container);
 }
 
-heading {
-    font-weight: 700;
+heading.level-1 {
+    font-size: 140%;
+    font-weight: 600;
+}
+
+heading.level-2 {
+    font-size: 120%;
+    font-weight: 600;
+}
+
+heading.level-3 {
+    font-size: 115%;
+    font-weight: 600;
 }
 
 splitter {

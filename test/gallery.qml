@@ -96,6 +96,8 @@ QQC2.ApplicationWindow {
                     contentItem: QQC2.Label { text: "Card" }
                 }
                 Kirigami.Chip { text: "Chip" }
+                Kirigami.Heading { level: 2; text: "Folder settings" }
+                QQC2.SearchField { placeholderText: "Search folders" }
             }
         }
     }

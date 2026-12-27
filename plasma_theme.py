@@ -210,7 +210,7 @@ def button():
 
 def line_edit():
     svg = Svg()
-    svg.frame("base", 14, "Highlight", 0.14, margin=(6, 10))
+    svg.frame("base", 14, "Highlight", 0.09, margin=(6, 12))
     svg.frame("hover", 14, "Highlight", 0.04, margin=OVERLAY)
     svg.edge_line("focus", "bottom", "Highlight", margin=OVERLAY, gap=11)
     return svg.render()
@@ -349,7 +349,7 @@ def write(folder):
     for variant in ("", "solid/", "opaque/", "translucent/"):
         files[variant + "widgets/panel-background.svg"] = surface(16, 4, thick=8)
         files[variant + "dialogs/background.svg"] = surface(28, (12, 14), tint=0.055)
-        files[variant + "widgets/tooltip.svg"] = surface(14, 6)
+        files[variant + "widgets/tooltip.svg"] = surface(16, (6, 14))
     for name, content in files.items():
         path = folder / name
         path.parent.mkdir(parents=True, exist_ok=True)

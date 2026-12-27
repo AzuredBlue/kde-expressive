@@ -6,15 +6,15 @@ spinbox,
 combobox.editable,
 combobox.flat.editable {
     border: none;
-    border-bottom: 2px solid var(--field); /* keeps the text still when the line appears */
+    border-bottom: 3px solid var(--input-fill); /* keeps the text still when the line appears */
     border-radius: var(--shape-m);
-    background-color: var(--field);
+    background-color: var(--input-fill);
     color: var(--on-surface);
 
     &:hovered {
         border: none;
-        border-bottom: 2px solid mix(var(--field), var(--on-surface), var(--hover));
-        background-color: mix(var(--field), var(--on-surface), var(--hover));
+        border-bottom: 3px solid mix(var(--input-fill), var(--on-surface), var(--hover));
+        background-color: mix(var(--input-fill), var(--on-surface), var(--hover));
 
         & > .placeholder {
             color: var(--on-surface);
@@ -24,14 +24,15 @@ combobox.flat.editable {
     &:active-focus,
     &:visual-focus {
         border: none;
-        border-bottom: 2px solid var(--primary);
+        border-bottom: 3px solid var(--primary);
+        background-color: var(--field);
         outline: none;
     }
 
     &:disabled {
         border: none;
         /* Opaque, so that the border and the field below it do not add up to a stripe. */
-        border-bottom: 2px solid mix(var(--surface-container), var(--on-surface), 0.08);
+        border-bottom: 3px solid mix(var(--surface-container), var(--on-surface), 0.08);
         background-color: mix(var(--surface-container), var(--on-surface), 0.08);
         color: var(--disabled-content);
     }
@@ -42,8 +43,8 @@ combobox.flat.editable {
 }
 
 textfield {
-    padding-left: 10px;
-    padding-right: 10px;
+    padding-left: 12px;
+    padding-right: 12px;
 
     &.inside-table {
         border-radius: 0px;
@@ -64,14 +65,14 @@ combobox.editable > indicator {
 searchfield {
     border: none;
     border-radius: var(--shape-full);
-    background-color: var(--field);
+    background-color: var(--input-fill);
     color: var(--on-surface);
-    padding-left: 10px;
-    padding-right: 10px;
+    padding-left: 12px;
+    padding-right: 12px;
 
     &:hovered {
         border: none;
-        background-color: mix(var(--field), var(--on-surface), var(--hover));
+        background-color: mix(var(--input-fill), var(--on-surface), var(--hover));
 
         & > .placeholder {
             color: var(--on-surface);
@@ -80,7 +81,8 @@ searchfield {
 
     &:active-focus,
     &:visual-focus {
-        border: 2px solid var(--primary);
+        border: var(--focus-ring);
+        background-color: var(--field);
         outline: none;
     }
 
@@ -105,6 +107,7 @@ spinbox.constrained {
 
 spinbox > indicator {
     border: none;
+    border-radius: var(--shape-s);
     color: var(--on-surface-variant);
 
     &.increase,
@@ -112,10 +115,15 @@ spinbox > indicator {
         border: none;
     }
 
-    &:hovered,
-    &:pressed {
+    &:hovered {
         border: none;
         background-color: var(--state-hover);
+        color: var(--primary);
+    }
+
+    &:pressed {
+        border: none;
+        background-color: var(--state-press);
         color: var(--primary);
     }
 }
