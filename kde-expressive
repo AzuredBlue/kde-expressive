@@ -233,8 +233,12 @@ def install_gtk(both, mode, data):
 
 
 def cookie_icon(roles):
-    """The turning shape of the busy indicator and the splash screen."""
+    """The turning shape of the busy indicator."""
     return f'<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48"><path fill="{roles["primary"]}" d="{plasma_theme.cookie(48, 9, 0.16)}"/></svg>\n'
+
+
+def splash_icon(roles):
+    return f'<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48"><path fill="{roles["primary"]}" fill-rule="evenodd" d="{plasma_theme.splash_path()}"/></svg>\n'
 
 
 def install_global_themes(data, both, splash):
@@ -267,7 +271,7 @@ theme=kwin4_decoration_kde_expressive
             (package / "contents/splash").mkdir(exist_ok=True)
             (package / "contents/splash/Splash.qml").write_text(
                 re.sub("@(\\w+)@", lambda role: both[mode][role[1]], (HERE / "splash/Splash.qml").read_text()))
-            (package / "contents/splash/cookie.svg").write_text(cookie_icon(both[mode]))
+            (package / "contents/splash/cookie.svg").write_text(splash_icon(both[mode]))
         shutil.copy(HERE / f"previews/{mode}.png", package / "contents/previews/preview.png")
 
 

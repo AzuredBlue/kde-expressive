@@ -151,6 +151,16 @@ def cookie(size, bumps, depth):
     return "M" + "L".join(points) + "Z"
 
 
+def splash_path():
+    """Six petals with an off-centre aperture for the splash screen."""
+    points = []
+    for i in range(120):
+        angle = math.tau * i / 120
+        radius = 20 + 3.5 * math.cos(6 * angle)
+        points.append(f"{24 + radius * math.sin(angle):.2f} {24 - radius * math.cos(angle):.2f}")
+    return "M" + "L".join(points) + "ZM24 12a8 8 0 1 0 0 16a8 8 0 1 0 0 -16Z"
+
+
 def window_shadow():
     """The picture that the title bar's BorderImage stretches around windows."""
     svg = Svg()
@@ -217,23 +227,24 @@ def line_edit():
 
 
 def progress_bar():
-    """A thick bar, a gap and an upright handle, on a lighter track. Volume and brightness use it too."""
+    """The Plasma meter shared by the volume and brightness OSDs and panel widgets."""
     svg = Svg()
     look = 'class="ColorScheme-Highlight" style="fill:currentColor;fill-opacity:{}"'
-    start, middle = "M4 5A4 5 0 0 0 4 15Z", "M0 5H8V15H0Z"
-    handle = "M4 2A2 2 0 0 1 8 2V18A2 2 0 0 1 4 18Z"
-    parts = {"bar-inactive-left": (4, start, 0.3), "bar-inactive-center": (8, middle, 0.3), "bar-inactive-right": (10, "M0 5H5A5 5 0 0 1 5 15H0Z", 0.3),
-             "bar-active-left": (4, start, 1), "bar-active-center": (8, middle, 1), "bar-active-right": (12, handle, 1)}
+    start, middle = "M8 4A8 8 0 0 0 8 20Z", "M0 4H8V20H0Z"
+    handle = "M4 2A2 2 0 0 1 8 2V22A2 2 0 0 1 4 22Z"
+    parts = {"bar-inactive-left": (8, start, 0.26), "bar-inactive-center": (8, middle, 0.26),
+             "bar-inactive-right": (10, "M0 4H2A8 8 0 0 1 2 20H0Z", 0.26),
+             "bar-active-left": (8, start, 1), "bar-active-center": (8, middle, 1), "bar-active-right": (12, handle, 1)}
     for name, (width, d, opacity) in parts.items():
         # The gaps beside the handle hide the track with the background color.
-        gap = '<path d="M0 5H12V15H0Z" class="ColorScheme-Background" style="fill:currentColor"/>' if name == "bar-active-right" else ""
+        gap = '<path d="M0 4H12V20H0Z" class="ColorScheme-Background" style="fill:currentColor"/>' if name == "bar-active-right" else ""
         # A stop dot stays visible until the handle reaches the end.
-        stop = '<circle cx="5" cy="10" r="2" class="ColorScheme-Highlight" style="fill:currentColor"/>' if name == "bar-inactive-right" else ""
-        svg.parts.append(f'<g id="{name}" transform="translate(0 {svg.y})"><path d="M0 0H{width}V20H0Z" style="fill:#000;fill-opacity:0"/>'
+        stop = '<circle cx="3" cy="12" r="2.5" class="ColorScheme-Highlight" style="fill:currentColor"/>' if name == "bar-inactive-right" else ""
+        svg.parts.append(f'<g id="{name}" transform="translate(0 {svg.y})"><path d="M0 0H{width}V24H0Z" style="fill:#000;fill-opacity:0"/>'
                          f'{gap}<path d="{d}" {look.format(opacity)}/>{stop}</g>')
-        svg.y += 24
+        svg.y += 28
     svg.hints("bar-active-hint", "margin", 4)  # Plasma hides a bar shorter than its margins, where the handle would stick out
-    svg._path("hint-bar-size", "M0 0H20V20H0Z", 80, 30, 'style="fill:#f0f"')
+    svg._path("hint-bar-size", "M0 0H24V24H0Z", 80, 30, 'style="fill:#f0f"')
     return svg.render()
 
 

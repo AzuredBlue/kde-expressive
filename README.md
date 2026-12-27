@@ -62,6 +62,13 @@ Both always have the colors of your wallpaper.
 KDE Expressive follows the wallpaper of the main screen, and only while its own color scheme is active.
 Installing it clears a custom accent color, which would replace the one from your wallpaper.
 
+## Splash screen and on-screen displays
+
+The optional login splash assembles a flower from six petals and follows Plasma's animation speed setting for reduced motion.
+
+The volume and brightness displays use a thicker meter with a gap around the handle. Plasma also uses this meter in panel widgets.
+Plasma controls the position of the icon and percentage, the mute message and the high-volume warning.
+
 ## Cursor
 
 ![The cursor in four wallpaper colors](previews/cursor.png)
