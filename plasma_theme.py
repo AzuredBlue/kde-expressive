@@ -22,11 +22,12 @@ class Svg:
     def _path(self, name, d, x, y, attributes):
         self.parts.append(f'<path id="{name}" transform="translate({x} {y})" d="{d}" {attributes}/>')
 
-    def frame(self, prefix, radius, color, opacity=1.0, margin=None, solid=False, gap=0):
+    def frame(self, prefix, radius, color, opacity=1.0, margin=None, solid=False, gap=0, flat_right=False):
         """A filled rounded rectangle. Opacity 0 keeps the frame but draws nothing visible.
 
         A solid frame is painted on the background color, so that its corners can overlap when Plasma draws it very small.
         A gap keeps the shape that far away from the left and right ends.
+        A flat right end is 1 px wide, so that it cannot cover the round left corners of a very short frame.
         """
         p = f"{prefix}-" if prefix else ""
         r, c = radius, 8
@@ -38,6 +39,9 @@ class Svg:
             "top": (r, 0, f"M0 0H{c}V{r}H0Z"), "bottom": (r, far, f"M0 0H{c}V{r}H0Z"),
             "left": (0, r, f"M0 0H{r}V{c}H0Z"), "right": (far, r, f"M0 0H{r}V{c}H0Z"), "center": (r, r, f"M0 0H{c}V{c}H0Z"),
         }
+        if flat_right:
+            for name, high in (("topright", r), ("right", c), ("bottomright", r)):
+                pieces[name] = (*pieces[name][:2], f"M0 0H1V{high}H0Z")
         for name, (x, y, d) in pieces.items():
             if gap and name != "center" and name not in ("top", "bottom"):
                 left = "left" in name
@@ -293,7 +297,8 @@ def switch():
 def slider():
     svg = Svg()
     svg.frame("groove", 7, "Highlight", 0.3, margin=7)
-    svg.frame("groove-highlight", 7, "Highlight", margin=4)  # at 0 the fill stays inside the gap
+    # At 0 the fill stays inside the gap. Its flat end is under the handle, and Plasma's volume meter gets as short as 8 px.
+    svg.frame("groove-highlight", 7, "Highlight", margin=4, flat_right=True)
     svg.part("hint-handle-size", 4, 28, (4, 28), "Text", 0)
     for axis, turn in (("horizontal", 1), ("vertical", -1)):
         # The handle brings its own gap, in the background color.
