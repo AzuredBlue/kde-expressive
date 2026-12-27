@@ -158,9 +158,12 @@ def window_shadow():
     return f'<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120">{"".join(svg.parts)}</svg>\n'
 
 
-def surface(radius, margin, thick=None, shadow=True):
+def surface(radius, margin, thick=None, shadow=True, tint=0):
     svg = Svg()
-    svg.frame("", radius, "Background", margin=margin)
+    if tint:
+        svg.frame("", radius, "Highlight", tint, margin=margin, solid=True)
+    else:
+        svg.frame("", radius, "Background", margin=margin)
     svg.frame("mask", radius, "Background")
     svg.hints("hint", "inset", OVERLAY)  # lets the content of tray pop-ups reach the edge
     svg.y += 4
@@ -177,9 +180,9 @@ def view_item():
     svg = Svg()
     svg.frame("normal", 12, "Text", 0, margin=(5, 10))
     # The launcher also draws its current category with this one.
-    svg.frame("hover", 12, "Highlight", 0.3, margin=(5, 10))
-    svg.frame("selected", 12, "Highlight", 0.3, margin=(5, 10))
-    svg.frame("selected+hover", 12, "Highlight", 0.34, margin=(5, 10))
+    svg.frame("hover", 14, "Highlight", 0.19, margin=(5, 10))
+    svg.frame("selected", 10, "Highlight", 0.33, margin=(5, 10))
+    svg.frame("selected+hover", 10, "Highlight", 0.4, margin=(5, 10))
     return svg.render()
 
 
@@ -219,13 +222,15 @@ def progress_bar():
     look = 'class="ColorScheme-Highlight" style="fill:currentColor;fill-opacity:{}"'
     start, middle = "M4 5A4 5 0 0 0 4 15Z", "M0 5H8V15H0Z"
     handle = "M4 2A2 2 0 0 1 8 2V18A2 2 0 0 1 4 18Z"
-    parts = {"bar-inactive-left": (4, start, 0.3), "bar-inactive-center": (8, middle, 0.3), "bar-inactive-right": (4, "M0 5A4 5 0 0 1 0 15Z", 0.3),
+    parts = {"bar-inactive-left": (4, start, 0.3), "bar-inactive-center": (8, middle, 0.3), "bar-inactive-right": (10, "M0 5H5A5 5 0 0 1 5 15H0Z", 0.3),
              "bar-active-left": (4, start, 1), "bar-active-center": (8, middle, 1), "bar-active-right": (12, handle, 1)}
     for name, (width, d, opacity) in parts.items():
         # The gaps beside the handle hide the track with the background color.
         gap = '<path d="M0 5H12V15H0Z" class="ColorScheme-Background" style="fill:currentColor"/>' if name == "bar-active-right" else ""
+        # A stop dot stays visible until the handle reaches the end.
+        stop = '<circle cx="5" cy="10" r="2" class="ColorScheme-Highlight" style="fill:currentColor"/>' if name == "bar-inactive-right" else ""
         svg.parts.append(f'<g id="{name}" transform="translate(0 {svg.y})"><path d="M0 0H{width}V20H0Z" style="fill:#000;fill-opacity:0"/>'
-                         f'{gap}<path d="{d}" {look.format(opacity)}/></g>')
+                         f'{gap}<path d="{d}" {look.format(opacity)}/>{stop}</g>')
         svg.y += 24
     svg.hints("bar-active-hint", "margin", 4)  # Plasma hides a bar shorter than its margins, where the handle would stick out
     svg._path("hint-bar-size", "M0 0H20V20H0Z", 80, 30, 'style="fill:#f0f"')
@@ -326,12 +331,12 @@ def write(folder):
         "widgets/scrollbar.svg": scroll_bar(),
         "widgets/lineedit.svg": line_edit(),
         "widgets/bar_meter_horizontal.svg": progress_bar(),
-        "widgets/background.svg": surface(16, 14),
+        "widgets/background.svg": surface(20, 14),
     }
     # Plasma looks in these variants first, depending on blur and transparency settings.
     for variant in ("", "solid/", "opaque/", "translucent/"):
         files[variant + "widgets/panel-background.svg"] = surface(16, 4, thick=8)
-        files[variant + "dialogs/background.svg"] = surface(20, (10, 12))
+        files[variant + "dialogs/background.svg"] = surface(28, (12, 14), tint=0.055)
         files[variant + "widgets/tooltip.svg"] = surface(14, 6)
     for name, content in files.items():
         path = folder / name
