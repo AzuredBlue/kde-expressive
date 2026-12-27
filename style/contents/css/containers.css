@@ -1,17 +1,17 @@
 /* Tabs, menus, tooltips, dialogs, cards and frames. */
 
-/* The selected tab is a filled pill, as in Expressive navigation. */
+/* Union marks the ends of tab groups, including view-mode selectors. */
 tabbutton,
 tabbutton.immutable {
-    inset: 2px;
+    inset: 1px;
     width: 82px; /* Breeze's 100px minus the wider padding, so that as many tabs fit */
-    height: 30px; /* a 26px pill */
+    height: 30px;
     padding-left: 14px;
     padding-right: 16px;
     spacing: 4px;
     border: none;
-    border-radius: 0px;
-    background-color: transparent;
+    border-radius: var(--shape-xs);
+    background-color: var(--state-hover);
     color: var(--on-surface-variant);
 
     &[direction="top"],
@@ -19,6 +19,30 @@ tabbutton.immutable {
     &[direction="left"],
     &[direction="right"] {
         border: none;
+    }
+
+    &[direction="top"],
+    &[direction="bottom"] {
+        &.first {
+            border-top-left-radius: var(--shape-full);
+            border-bottom-left-radius: var(--shape-full);
+        }
+        &.last {
+            border-top-right-radius: var(--shape-full);
+            border-bottom-right-radius: var(--shape-full);
+        }
+    }
+
+    &[direction="left"],
+    &[direction="right"] {
+        &.first {
+            border-top-left-radius: var(--shape-full);
+            border-top-right-radius: var(--shape-full);
+        }
+        &.last {
+            border-bottom-left-radius: var(--shape-full);
+            border-bottom-right-radius: var(--shape-full);
+        }
     }
 
     /* Room between the pill and the page below it */
@@ -32,13 +56,13 @@ tabbutton.immutable {
     }
 
     &:hovered {
-        background-color: var(--state-hover);
+        background-color: var(--state-press);
         color: var(--on-surface);
         border-radius: var(--shape-full);
     }
 
     &:pressed {
-        background-color: var(--state-press);
+        background-color: var(--track);
         color: var(--on-surface);
         border-radius: var(--shape-s);
     }
@@ -111,23 +135,30 @@ popup.combobox {
     }
 }
 
+menu {
+    padding: 6px;
+}
+
 menuitem {
     border: none;
-    border-radius: var(--shape-s);
-    padding-left: 12px;
+    height: 36px;
+    border-radius: var(--shape-m);
+    padding-left: 14px;
     padding-right: 6px; /* Qt adds the rest */
     color: var(--on-surface);
 
     &:hovered,
     &.with-submenu:highlighted {
         border: none;
-        background-color: var(--state-hover);
+        background-color: var(--secondary-container);
+        color: var(--on-secondary-container);
     }
 
     &:pressed,
     &.with-submenu:pressed {
         border: none;
-        background-color: var(--state-press);
+        background-color: var(--track);
+        border-radius: var(--shape-s);
         color: var(--on-surface);
     }
 
@@ -148,7 +179,9 @@ menuitem {
 
 menuseparator {
     height: 1px;
-    background-color: mix(var(--menu), var(--outline-variant), 0.6);
+    inset-left: 12px;
+    inset-right: 12px;
+    background-color: mix(var(--menu), var(--outline-variant), 0.45);
 
     &.with-title {
         border: none;

@@ -77,16 +77,16 @@ switchdelegate {
     spacing: var(--large-spacing);
 
     & > indicator {
-        width: 42px;
-        height: 26px;
-        border-radius: 13px;
-        border: 2px solid var(--track);
-        background-color: var(--track);
+        width: 48px;
+        height: 28px;
+        border-radius: 14px;
+        border: 2px solid var(--outline);
+        background-color: var(--field);
 
         & > handle {
             width: 14px;
             height: 14px;
-            margin: 6px;
+            margin: 7px;
             border: none;
             border-radius: 7px;
             background-color: var(--on-surface-variant);
@@ -94,7 +94,7 @@ switchdelegate {
     }
 
     &:hovered > indicator {
-        border-color: var(--track);
+        border-color: var(--on-surface-variant);
 
         & > handle {
             border: none;
@@ -108,13 +108,27 @@ switchdelegate {
 
         & > handle {
             border: none;
-            width: 20px;
-            height: 20px;
+            width: 22px;
+            height: 22px;
             margin: 3px;
-            border-radius: 10px;
+            border-radius: 11px;
             background-color: var(--on-primary);
             background-image: url("../images/check.svg") mask var(--primary);
         }
+    }
+
+    &:pressed > indicator > handle {
+        width: 22px;
+        height: 22px;
+        margin: 3px;
+        border-radius: 11px;
+    }
+
+    &:checked:pressed > indicator > handle {
+        width: 24px;
+        height: 24px;
+        margin: 2px;
+        border-radius: 12px;
     }
 
     &:visual-focus > indicator {

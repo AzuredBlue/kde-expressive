@@ -154,8 +154,8 @@ def cookie(size, bumps, depth):
 def window_shadow():
     """The picture that the title bar's BorderImage stretches around windows."""
     svg = Svg()
-    svg.shadow(16, size=40, strength=0.4)
-    return f'<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120">{"".join(svg.parts)}</svg>\n'
+    svg.shadow(20, size=40, strength=0.4)
+    return f'<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">{"".join(svg.parts)}</svg>\n'
 
 
 def surface(radius, margin, thick=None, shadow=True, tint=0):
@@ -262,12 +262,22 @@ def radio_button():
 
 def switch():
     svg = Svg()
-    svg.frame("inactive", 11, "Highlight", 0.3)
-    svg.frame("active", 11, "Highlight")
-    svg.part("hint-bar-size", 38, 22, (38, 22), "Text", 0)
-    for name, size in (("handle", 12), ("handle-active", 16), ("handle-hover", 16), ("handle-pressed", 18)):
-        svg.part(name, size, size, (22, 22), "Background")
-    svg.part("handle-focus", 22, 22, (22, 22), "Text", 0.3)
+    svg.frame("inactive", 13, "Highlight", 0.22)
+    svg.frame("active", 13, "Highlight")
+    svg.part("hint-bar-size", 44, 26, (44, 26), "Text", 0)
+    svg.part("handle", 14, 14, (26, 26), "Text")
+    svg.part("handle-hover", 20, 20, (26, 26), "Background")
+    # Plasma uses one pressed thumb for both tracks. A rim keeps it visible on the pale track.
+    check = ('<path d="M8 13l3.5 3.5L18 10" class="ColorScheme-Highlight" fill="none" '
+             'style="stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"/>')
+    rim = '<circle cx="13" cy="13" r="10" class="ColorScheme-Text" fill="none" style="stroke:currentColor;stroke-width:2"/>'
+    for name, detail in (("handle-active", check), ("handle-pressed", rim)):
+        svg.parts.append(f'<g id="{name}" transform="translate(60 {svg.y})">'
+                         '<path d="M0 0H26V26H0Z" style="fill:#000;fill-opacity:0"/>'
+                         '<circle cx="13" cy="13" r="10" class="ColorScheme-Background" style="fill:currentColor"/>'
+                         f'{detail}</g>')
+        svg.y += 30
+    svg.part("handle-focus", 26, 26, (26, 26), "Text", 0.3)
     return svg.render()
 
 

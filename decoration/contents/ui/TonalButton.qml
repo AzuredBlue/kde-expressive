@@ -14,7 +14,7 @@ DecorationButton {
     readonly property bool selected: toggled || (maximizes && decoration.client.maximized)
 
     readonly property real full: height / 2
-    readonly property real inner: pressed ? 8 : hovered || selected ? full : 5
+    readonly property real inner: pressed ? 8 : hovered || selected ? full : 4
     readonly property real outer: pressed ? 8 : full
     readonly property color ink: !enabled ? Qt.alpha(root.ink, 0.38) : closes && (hovered || pressed) ? root.surface : root.ink
 
@@ -32,30 +32,34 @@ DecorationButton {
         [DecorationOptions.DecorationButtonApplicationMenu]: "M7 8H17M7 12H17M7 16H17"
     })
 
-    height: 26
-    width: pressed ? 42 : root.pressedGroup === group && group.length > 0 ? 30 : 34
+    height: 28
+    width: pressed ? 44 : root.pressedGroup === group ? 32 : 36
     visible: group.includes(buttonType)
 
     onPressedChanged: root.pressedGroup = pressed ? group : null
 
-    Behavior on width { SpringAnimation { spring: 5; damping: 0.4; epsilon: 0.25 } }
+    Behavior on width { SpringAnimation { spring: 6; damping: 0.35; epsilon: 0.25 } }
 
     Rectangle {
         anchors.fill: parent
         color: button.closes && (button.hovered || button.pressed) ? root.danger
-            : Qt.tint(root.surface, Qt.alpha(root.accent, button.pressed ? 0.5 : button.hovered || button.selected ? 0.4 : root.active ? 0.22 : 0.1))
+            : Qt.tint(root.surface, Qt.alpha(root.accent, button.pressed ? 0.5 : button.hovered || button.selected ? 0.44 : root.active ? 0.28 : 0.07))
         topLeftRadius: button.first ? button.outer : button.inner
         bottomLeftRadius: topLeftRadius
         topRightRadius: button.last ? button.outer : button.inner
         bottomRightRadius: topRightRadius
 
         Behavior on color { ColorAnimation { duration: 150 } }
-        Behavior on topLeftRadius { SpringAnimation { spring: 5; damping: 0.4; epsilon: 0.25 } }
-        Behavior on topRightRadius { SpringAnimation { spring: 5; damping: 0.4; epsilon: 0.25 } }
+        Behavior on topLeftRadius { SpringAnimation { spring: 6; damping: 0.35; epsilon: 0.25 } }
+        Behavior on topRightRadius { SpringAnimation { spring: 6; damping: 0.35; epsilon: 0.25 } }
     }
 
     Image {
         anchors.centerIn: parent
+        scale: button.pressed ? 0.9 : button.hovered ? 1.12 : 1
+        rotation: button.closes && button.hovered ? 90 : 0
+        Behavior on scale { SpringAnimation { spring: 5; damping: 0.4; epsilon: 0.01 } }
+        Behavior on rotation { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
         width: 24
         height: 24
         sourceSize: Qt.size(48, 48)

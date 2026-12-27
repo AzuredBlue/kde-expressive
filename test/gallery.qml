@@ -49,6 +49,7 @@ QQC2.ApplicationWindow {
             QQC2.RadioButton { text: "Off" }
             QQC2.Switch { text: "On"; checked: true }
             QQC2.Switch { text: "Off" }
+            QQC2.Switch { text: "Pressed"; down: true }
             QQC2.Switch { text: "Disabled"; enabled: false }
         }
         RowLayout {

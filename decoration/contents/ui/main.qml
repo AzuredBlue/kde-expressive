@@ -12,11 +12,11 @@ Decoration {
     readonly property color ink: palette.windowText
     readonly property color accent: palette.highlight
     readonly property color danger: colorHelper.foreground(active, ColorHelper.NegativeText)
-    readonly property real corner: maximized ? 0 : 16
+    readonly property real corner: maximized ? 0 : 20
     property var pressedGroup: null
 
     readonly property int titleHeight: 40
-    readonly property int edge: 5 // enough to keep a square window clear of the round corners
+    readonly property int edge: 6 // enough to keep a square window clear of the round corners
     readonly property int shadow: 40
 
     DecorationOptions {
@@ -31,7 +31,7 @@ Decoration {
         visible: !root.maximized
         opacity: root.active ? 1 : 0.6
         source: "shadow.svg"
-        border { left: 56; right: 56; top: 56; bottom: 56 }
+        border { left: 60; right: 60; top: 60; bottom: 60 }
         Behavior on opacity { NumberAnimation { duration: 200 } }
     }
 
@@ -66,6 +66,8 @@ Decoration {
                 textFormat: Text.PlainText
                 font: options.titleFont
                 color: root.ink
+                opacity: root.active ? 1 : 0.72
+                Behavior on opacity { NumberAnimation { duration: 150 } }
                 elide: Text.ElideMiddle
                 renderType: Text.NativeRendering
             }

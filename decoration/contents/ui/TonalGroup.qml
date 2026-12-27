@@ -12,10 +12,10 @@ ButtonGroup {
 
     component Segment: TonalButton { group: row.segments }
 
-    height: 26
+    height: 28
     spacing: 2
     explicitSpacer: 8
-    menuButton: Component { MenuButton { width: 20; height: 26 } }
+    menuButton: Component { MenuButton { width: 20; height: 28 } }
     appMenuButton: Component { Segment { buttonType: DecorationOptions.DecorationButtonApplicationMenu } }
     minimizeButton: Component { Segment { buttonType: DecorationOptions.DecorationButtonMinimize } }
     maximizeButton: Component { Segment { objectName: "maximizeButton"; buttonType: DecorationOptions.DecorationButtonMaximizeRestore } }
