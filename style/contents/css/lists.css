@@ -148,7 +148,7 @@ tabwidget graphicsview itemviewitem:hovered {
  * writes in the on-primary color, gets hard to read and folder icons get lost.
  * The same with and without focus, which Union does not tell apart: kde-expressive has Dolphin keep one text color. */
 tabwidget graphicsview itemviewitem:highlighted {
-    background-color: mix(var(--primary), var(--surface), 0.12);
+    background-color: mix(var(--primary), var(--surface), 0.08);
 }
 
 /* Like the tile of a file. Only one file has it, so it needs no gap below, and names stay clear of the line. */

@@ -7,8 +7,13 @@ DecorationButton {
     id: button
 
     property var group: []
-    readonly property bool first: group[0] === buttonType
-    readonly property bool last: group[group.length - 1] === buttonType
+    function separates(type) {
+        return type === undefined || type === DecorationOptions.DecorationButtonMenu
+            || type === DecorationOptions.DecorationButtonExplicitSpacer
+    }
+    readonly property int indexInGroup: group.indexOf(buttonType)
+    readonly property bool first: separates(group[indexInGroup - 1])
+    readonly property bool last: separates(group[indexInGroup + 1])
     readonly property bool closes: buttonType === DecorationOptions.DecorationButtonClose
     readonly property bool maximizes: buttonType === DecorationOptions.DecorationButtonMaximizeRestore
     readonly property bool selected: toggled || (maximizes && decoration.client.maximized)

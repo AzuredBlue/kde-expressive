@@ -15,12 +15,17 @@
     --state-hover: modify-color(var(--primary) set-alpha 0.10);
     --state-press: modify-color(var(--primary) set-alpha 0.20);
     --disabled-container: modify-color(var(--on-surface) set-alpha 0.06);
-    --disabled-content: modify-color(var(--on-surface) set-alpha 0.5);
+    --disabled-content: modify-color(var(--on-surface) set-alpha 0.60);
     /* The unfilled part of sliders and progress bars, and selections in unfocused views */
     --field: mix(var(--surface-container), var(--primary), 0.14);
     --input-fill: mix(var(--surface-container), var(--primary), 0.09);
     --menu: mix(var(--surface-container-high), var(--primary), 0.12); /* QtWidgets draws no shadow, so the fill sets menus apart */
     --track: mix(var(--surface-container), var(--primary), 0.3);
+    /* Match material_roles() even in apps like Kdenlive that replace the KDE palette.
+     * Their tooltip link and error colors cannot serve as a background/text pair. */
+    --secondary-container: var(--track);
+    --on-secondary-container: var(--on-surface);
+    --view-radius: 14px; /* 20px window corner minus its 6px frame */
     --focus-ring: 2px solid var(--primary);
 
     /* Breeze variables */

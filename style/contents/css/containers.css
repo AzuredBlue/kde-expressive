@@ -110,7 +110,7 @@ tabbar.immutable {
 
 tabwidget {
     border: 6px solid var(--surface);
-    border-radius: var(--shape-xl);
+    border-radius: var(--view-radius);
     background-color: var(--surface);
 }
 
@@ -143,7 +143,7 @@ menu {
 menuitem {
     border: none;
     height: 36px;
-    border-radius: var(--shape-m);
+    border-radius: 10px; /* 16px menu corner minus its 6px padding */
     padding-left: 14px;
     padding-right: 6px; /* Qt adds the rest */
     color: var(--on-surface);
@@ -353,7 +353,7 @@ textarea {
         /* Qt draws nothing for a frame without a border. This one also keeps the square
          * content out of the round corners. */
         border: 6px solid var(--surface);
-        border-radius: var(--shape-xl);
+        border-radius: var(--view-radius);
         background-color: var(--surface);
 
         .inactive & {

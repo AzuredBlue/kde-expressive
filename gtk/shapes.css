@@ -86,15 +86,15 @@ entry button:not(.flat):not(.suggested-action):not(.destructive-action):not(.opa
 }
 
 .linked:not(.vertical) > button:not(:first-child):not(:last-child) {
-    border-radius: 8px;
+    border-radius: 4px;
 }
 
 .linked:not(.vertical) > button:first-child:not(:only-child) {
-    border-radius: 16px 8px 8px 16px;
+    border-radius: 16px 4px 4px 16px;
 }
 
 .linked:not(.vertical) > button:last-child:not(:only-child) {
-    border-radius: 8px 16px 16px 8px;
+    border-radius: 4px 16px 16px 4px;
 }
 
 /* Filled fields, with a line while they have focus */
@@ -191,8 +191,15 @@ switch:checked:not(:disabled) > slider {
 
 menu,
 popover > contents {
-    border-radius: 12px;
+    border-radius: 16px;
     background-color: mix(@m3_surface_container_high, @m3_primary, 0.08);
+}
+
+/* Give standalone lists the same inset around a selection as a KDE view.
+ * Boxed preference groups and sidebars already have their own spacing. */
+list:not(.boxed-list):not(.navigation-sidebar):not(.sidebar) {
+    border-radius: 16px;
+    padding: 4px;
 }
 
 row:selected,

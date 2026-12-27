@@ -108,8 +108,6 @@ SCHEME_ROLES = {
     # KDE has no name for these. They travel in entries that apps hardly use. Not in backgrounds,
     # because KDE calculates all but the normal and alternate ones itself.
     "surface_container_highest": ("tooltip", "foreground", "link"),
-    "secondary_container": ("tooltip", "foreground", "visited"),
-    "on_secondary_container": ("tooltip", "foreground", "negative"),
     "secondary": ("tooltip", "foreground", "neutral"),
     "outline_variant": ("tooltip", "foreground", "positive"),
     "tertiary_container": ("tooltip", "decoration", "focus"),

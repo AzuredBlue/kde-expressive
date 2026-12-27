@@ -16,9 +16,9 @@ headerbar windowcontrols > button:not(.flat):not(.suggested-action):not(.destruc
 }
 
 windowcontrols > button > image {
-    padding: 5px 9px;
-    border-radius: 5px;
-    background-color: mix(@m3_surface_container, @m3_primary, 0.22);
+    padding: 6px 10px;
+    border-radius: 4px;
+    background-color: mix(@m3_surface_container, @m3_primary, 0.28);
 }
 
 windowcontrols > button:hover > image {
@@ -30,13 +30,13 @@ windowcontrols > button:active > image {
 }
 
 windowcontrols > button:first-child > image {
-    border-top-left-radius: 13px;
-    border-bottom-left-radius: 13px;
+    border-top-left-radius: 14px;
+    border-bottom-left-radius: 14px;
 }
 
 windowcontrols > button:last-child > image {
-    border-top-right-radius: 13px;
-    border-bottom-right-radius: 13px;
+    border-top-right-radius: 14px;
+    border-bottom-right-radius: 14px;
 }
 
 /* No line between a bar and the page */
@@ -52,7 +52,7 @@ popover > arrow {
 }
 
 popover.menu modelbutton {
-    border-radius: 8px;
+    border-radius: 10px;
 }
 
 popover.menu modelbutton:hover,

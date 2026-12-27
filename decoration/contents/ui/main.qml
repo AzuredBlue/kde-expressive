@@ -46,21 +46,30 @@ Decoration {
         radius: root.corner
 
         Item {
+            id: titleBar
             width: parent.width
             height: root.titleHeight
 
+            // In compact dialogs keep the group with Close, even in a left-handed layout.
+            readonly property bool crowded: left.x + left.width + 8 > right.x
+            readonly property bool closeOnLeft: left.segments.includes(DecorationOptions.DecorationButtonClose)
+
             TonalGroup {
                 id: left
-                x: 10
+                x: buttons[0] === DecorationOptions.DecorationButtonMenu ? 10 : root.edge
                 anchors.verticalCenter: parent.verticalCenter
+                visible: !titleBar.crowded || titleBar.closeOnLeft
                 buttons: options.titleButtonsLeft
             }
 
             Text {
-                readonly property real side: Math.max(left.x + left.width, parent.width - right.x) + 12
+                readonly property real start: left.visible ? left.x + left.width + 12 : 12
+                readonly property real end: (right.visible ? right.x : parent.width) - 12
+                readonly property real side: Math.max(start, parent.width - end)
                 readonly property bool centered: implicitWidth <= parent.width - 2 * side
-                x: centered ? (parent.width - width) / 2 : left.x + left.width + 12
-                width: centered ? implicitWidth : right.x - x - 12
+                x: centered ? (parent.width - width) / 2 : start
+                width: centered ? implicitWidth : Math.max(0, end - x)
+                visible: width >= Math.min(implicitWidth, 4 * font.pixelSize)
                 anchors.verticalCenter: parent.verticalCenter
                 text: decoration.client.caption
                 textFormat: Text.PlainText
@@ -78,8 +87,9 @@ Decoration {
             TonalGroup {
                 id: right
                 anchors.right: parent.right
-                anchors.rightMargin: 8
+                anchors.rightMargin: root.edge
                 anchors.verticalCenter: parent.verticalCenter
+                visible: !titleBar.crowded || !titleBar.closeOnLeft
                 buttons: options.titleButtonsRight
             }
         }

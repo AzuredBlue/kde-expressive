@@ -4,11 +4,11 @@ import org.kde.kwin.decoration
 ButtonGroup {
     id: row
 
-    // The connected segments that this window shows, without the window icon and spacers
+    // KWin can include None for a missing button. Only visible neighbours share corners.
     readonly property var segments: Array.from(buttons).filter(type =>
         type === DecorationOptions.DecorationButtonQuickHelp ? decoration.client.providesContextHelp
         : type === DecorationOptions.DecorationButtonApplicationMenu ? decoration.client.hasApplicationMenu
-        : type !== DecorationOptions.DecorationButtonMenu && type !== DecorationOptions.DecorationButtonExplicitSpacer)
+        : type !== DecorationOptions.DecorationButtonNone && type !== DecorationOptions.DecorationButtonResize)
 
     component Segment: TonalButton { group: row.segments }
 

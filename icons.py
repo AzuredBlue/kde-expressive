@@ -90,16 +90,19 @@ COLORS = {
     "violet": "#9a6be0", "magenta": "#d95fa8", "brown": "#a5795c", "grey": "#8d9199", "black": "#4a4d55",
 }
 
-# Some of the text color sets the folders apart from the tile of a selected file: darker than the accent in dark
-# mode and lighter in light mode.
+# Outline the silhouette behind both layers so it stays visible on an accent selection.
+# Keep the face close to the accent for contrast with the small symbols.
 # KDE replaces this style sheet with the color scheme. Other programs, such as GTK apps, use the colors written here.
+FOLDER_TOP = "M12 8H23C25 8 26.6 8.8 28 10.2L31.8 14H52A8 8 0 0 1 60 22"
+BACK = FOLDER_TOP + "V40H4V16A8 8 0 0 1 12 8Z"
 SVG = """<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64">
  <style id="current-color-scheme" type="text/css">.ColorScheme-Accent{{color:#8f7fd6}}.ColorScheme-HighlightedText{{color:#1f1540}}</style>
+ <path class="ColorScheme-HighlightedText" fill="none" stroke="currentColor" stroke-opacity="0.72" stroke-width="4" d="{top}V48A8 8 0 0 1 52 56H12A8 8 0 0 1 4 48V16A8 8 0 0 1 12 8Z"/>
  <path class="ColorScheme-Accent" fill="currentColor" d="{back}"/>
  <path class="ColorScheme-HighlightedText" fill="currentColor" fill-opacity="0.35" d="{back}"/>
  <path fill-opacity="0.3" d="{back}"/>
  <rect class="ColorScheme-Accent" fill="currentColor" x="4" y="20" width="56" height="36" rx="8"/>
- <rect class="ColorScheme-HighlightedText" fill="currentColor" fill-opacity="0.35" x="4" y="20" width="56" height="36" rx="8"/>
+ <rect class="ColorScheme-HighlightedText" fill="currentColor" fill-opacity="0.08" x="4" y="20" width="56" height="36" rx="8"/>
  <path class="ColorScheme-HighlightedText" fill="currentColor" transform="{place}" d="{symbol}"/>
 </svg>
 """
@@ -113,8 +116,7 @@ SYMBOLIC = """<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" vie
  <path class="ColorScheme-Text" fill="currentColor" d="{symbol}"/>
 </svg>
 """
-PLACES = {"places": "translate(21.2 27.2) scale(0.9)", "small": "translate(16.4 22.4) scale(1.3)"}  # bigger symbols in small icons
-BACK = "M12 8H23C25 8 26.6 8.8 28 10.2L31.8 14H52A8 8 0 0 1 60 22V40H4V16A8 8 0 0 1 12 8Z"
+PLACES = {"places": "translate(20 26)", "small": "translate(15.2 21.2) scale(1.4)"}  # bigger symbols in small icons
 
 HERE = Path(__file__).resolve().parent
 theme = Path(os.environ.get("XDG_DATA_HOME") or Path.home() / ".local/share") / "icons/kde-expressive"
@@ -226,9 +228,9 @@ def main():
     if "folders" in args.only:
         for icons, place in (small, PLACES["small"]), (large, PLACES["places"]):
             for names, sign in SYMBOLS.items():
-                icons |= dict.fromkeys(names.split(), SVG.format(back=BACK, place=place, symbol=sign))
+                icons |= dict.fromkeys(names.split(), SVG.format(top=FOLDER_TOP, back=BACK, place=place, symbol=sign))
             icons["user-desktop-symbolic"] = SYMBOLIC.format(symbol=SYMBOLS["user-desktop folder-desktop"])
-            plain = SVG.format(back=BACK, place=place, symbol="")
+            plain = SVG.format(top=FOLDER_TOP, back=BACK, place=place, symbol="")
             icons |= {f"folder-{name}": plain.replace("currentColor", color) for name, color in COLORS.items()}
     if "power" in args.only:
         for names, (waves, depth, sign) in POWER.items():
