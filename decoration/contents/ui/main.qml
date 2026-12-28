@@ -19,7 +19,7 @@ Decoration {
     property var pressedGroup: null
 
     readonly property int titleHeight: 40
-    readonly property int edge: 6 // enough to keep a square window clear of the round corners
+    readonly property int edge: 6
     readonly property int shadow: 40
 
     DecorationOptions {
@@ -47,6 +47,9 @@ Decoration {
         anchors.bottomMargin: root.maximized ? 0 : root.padding.bottom
         color: root.surface
         radius: root.corner
+        // Leave room around square client corners without widening the frame.
+        bottomLeftRadius: Math.min(root.corner, 2 * root.edge)
+        bottomRightRadius: bottomLeftRadius
 
         Item {
             id: titleBar
