@@ -399,16 +399,31 @@ def install_cursor(roles, mode, first=False):
         raise
 
 
-def ask(*call):
+def ask(*call, timeout=None):
     """The first value that a program of the session answers over D-Bus."""
-    out = subprocess.run(["busctl", "--user", "--json=short", "call", *call], check=True, stdout=subprocess.PIPE, text=True).stdout
+    out = subprocess.run(["busctl", "--user", "--json=short", "call", *call], check=True, timeout=timeout,
+                         stdout=subprocess.PIPE, stderr=subprocess.PIPE if timeout else None, text=True).stdout
     return json.loads(out)["data"][0]
 
 
-def desktop():
-    """The wallpaper settings of the main screen."""
-    settings = ask("org.kde.plasmashell", "/PlasmaShell", "org.kde.PlasmaShell", "wallpaper", "u", "0")
-    return {key: value["data"] for key, value in settings.items()}
+def desktop(sync=True):
+    """The wallpaper settings of the main screen. The installer restarts plasmashell."""
+    deadline = time.monotonic() + 10
+    while True:
+        try:
+            settings = ask("org.kde.plasmashell", "/PlasmaShell", "org.kde.PlasmaShell", "wallpaper", "u", "0", timeout=2)
+            if settings:
+                return {key: value["data"] for key, value in settings.items()}
+        except (subprocess.CalledProcessError, subprocess.TimeoutExpired):
+            pass
+        if time.monotonic() >= deadline:
+            if not sync:
+                sys.exit("Could not read the wallpaper from plasmashell.")
+            # A static wallpaper may never trigger another settings change.
+            subprocess.run(["systemctl", "--user", "start", "kde-expressive.timer"], check=True)
+            print("Plasmashell is unavailable. The timer will try again.", file=sys.stderr)
+            sys.exit(0)
+        time.sleep(0.5)
 
 
 def set_timer():
@@ -426,12 +441,12 @@ def is_night():
     return not any(morning <= now < evening for _, morning, _, evening, _ in days["data"])
 
 
-def wallpaper(mode):
+def wallpaper(mode, sync=True):
     """The picture on the main screen, or None when the desktop does not show one.
 
     Some wallpapers have a second picture for the dark. Plasma shows it in dark mode, unless the end of the address says when.
     """
-    image, _, variant = re.fullmatch("(.*?)(#(day-night|dark|light))?", desktop().get("Image", "")).groups()
+    image, _, variant = re.fullmatch("(.*?)(#(day-night|dark|light))?", desktop(sync).get("Image", "")).groups()
     if image.startswith("file://"):
         image = unquote(image[len("file://"):])
     elif image and "/" not in image:  # only the name of an installed wallpaper
@@ -537,7 +552,7 @@ def main():
     if args.follow and not args.apply:
         return follow(args)
     if args.follow:
-        args.image = wallpaper(args.mode) or parser.error("choose a picture as your wallpaper first")
+        args.image = wallpaper(args.mode, sync=False) or parser.error("choose a picture as your wallpaper first")
     data = Path(os.environ.get("XDG_DATA_HOME") or Path.home() / ".local/share")
     (data / "kde-expressive").mkdir(parents=True, exist_ok=True)
     # Switching writes the colors file that starts --sync, which has to wait until the switch is complete.

@@ -15,7 +15,9 @@ case ${0##*/} in
         if [[ -n $interrupt && $* == *"$interrupt"* ]]; then kill -TERM "$PPID"; fi ;;
     plasma-apply-colorscheme) kwriteconfig6 --group General --key ColorScheme "$1" ;;
     plasma-apply-desktoptheme) kwriteconfig6 --file plasmarc --group Theme --key name "$1" ;;
-    busctl) echo '{"data":[{"Image":{"data":"file:///tmp/unused"},"wallpaperPlugin":{"data":"org.kde.slideshow"}}]}' | sed "s|/tmp/unused|$HOME/image.png|" ;;
+    busctl)
+        if [[ -f $HOME/restarting ]]; then rm "$HOME/restarting"; exit 1; fi
+        echo '{"data":[{"Image":{"data":"file:///tmp/unused"},"wallpaperPlugin":{"data":"org.kde.slideshow"}}]}' | sed "s|/tmp/unused|$HOME/image.png|" ;;
 esac
 STUB
 chmod +x "$HOME/bin/desktop"
@@ -54,6 +56,8 @@ if grep -q '^plasma-apply-colorscheme Breeze' "$HOME/calls"; then exit 1; fi
 # Two different wallpapers can give exactly the same colors.
 cp "$HOME/image.png" "$HOME/second.png"
 sed -i 's/image.png/second.png/' "$HOME/bin/desktop"
+# Plasma may be restarting when the new wallpaper triggers the service.
+touch "$HOME/restarting"
 ./kde-expressive --sync --gtk --no-cursor
 python3 -c 'import json, sys; assert json.load(open(sys.argv[1]))["image"] == sys.argv[2]' \
     "$XDG_DATA_HOME/kde-expressive/colors.json" "$HOME/second.png"
