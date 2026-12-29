@@ -14,6 +14,15 @@ restore() {
     fi
 }
 
+# KDE Expressive Apps gets its colors from here, so restore those apps first. Its service says where it is.
+apps=$(sed -n 's/^ExecStart="\(.*\)" sync$/\1/p' "$config/systemd/user/kde-expressive-apps.service" 2>/dev/null || true)
+apps=${apps//%%/%}
+unfinished=
+if [[ -n $apps ]]; then
+    echo "Uninstalling KDE Expressive Apps too."
+    "$apps" uninstall || unfinished=1
+fi
+
 for unit in kde-expressive.path kde-expressive.timer; do systemctl --user disable --now $unit 2>/dev/null || true; done
 systemctl --user stop kde-expressive.service 2>/dev/null || true
 rm -f "$config"/systemd/user/kde-expressive.{path,timer,service}
@@ -79,3 +88,7 @@ rm -rf "$data/union/styles/kde-expressive" "$data/plasma/desktoptheme/kde-expres
 rm -f "$data"/color-schemes/Expressive{Dark,Light}.colors "$data"/org.kde.syntax-highlighting/themes/kde-expressive-{dark,light}.theme \
     "$data/konsole/Expressive.colorscheme"
 echo "Done. Reopen your apps. You can delete this folder now."
+if [[ $unfinished ]]; then
+    echo "KDE Expressive Apps could not finish, see above. Keep its folder, solve that and run:"
+    printf '  %q uninstall\n' "$apps"
+fi

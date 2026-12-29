@@ -46,7 +46,7 @@ Nothing runs in the background in between, except a short check every minute if 
 | Switch to light or dark | `./install.sh light` or `./install.sh dark` |
 | Pause the wallpaper colors | `systemctl --user disable --now kde-expressive.path kde-expressive.timer` |
 | Resume them | `./install.sh` |
-| Remove it and go back to your previous theme | `./uninstall.sh` |
+| Remove it and go back to your previous theme. This also uninstalls KDE Expressive Apps | `./uninstall.sh` |
 
 If you move the folder or change how Node.js is installed, run `./install.sh` again.
 
