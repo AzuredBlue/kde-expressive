@@ -10,6 +10,9 @@ cat > "$HOME/bin/desktop" <<'STUB'
 #!/usr/bin/env bash
 echo "${0##*/} $*" >> "$HOME/calls"
 case ${0##*/} in
+    kwriteconfig6)
+        /usr/bin/kwriteconfig6 "$@" || exit 1
+        if [[ $* == *unionStyle*--delete* ]]; then exit 1; fi ;;
     plasma-apply-colorscheme) kwriteconfig6 --group General --key ColorScheme "$1" ;;
     plasma-apply-desktoptheme) kwriteconfig6 --file plasmarc --group Theme --key name "$1" ;;
     busctl) echo '{"data":[{"Image":{"data":"file:///tmp/unused"},"wallpaperPlugin":{"data":"org.kde.slideshow"}}]}' | sed "s|/tmp/unused|$HOME/image.png|" ;;
@@ -28,6 +31,9 @@ cp "$HOME/original" "$HOME/style"
 ln -s "$HOME/style" "$XDG_CONFIG_HOME/gtk-4.0/gtk.css"
 ./install.sh light --yes
 ./install.sh dark --yes
+ln -s desktop "$HOME/bin/kwriteconfig6"
+if ./uninstall.sh; then exit 1; fi
+rm "$HOME/bin/kwriteconfig6"
 ./uninstall.sh
 grep -qx ChangeSelectionColor=true "$XDG_CONFIG_HOME/dolphinrc"
 for setting in ColorScheme=Custom font=Sans,11 AccentColor=1,2,3 Theme=Papirus widgetStyle=Fusion; do

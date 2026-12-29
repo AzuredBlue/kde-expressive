@@ -42,10 +42,10 @@ if [[ $(kreadconfig6 --file plasmarc --group Theme --key name) == kde-expressive
     plasma-apply-desktoptheme "$(previous name default)" || by_hand "Plasma Style"
 fi
 if [[ $(kreadconfig6 --group KDE --key unionStyle) == kde-expressive ]]; then
-    restore KDE unionStyle
     if [[ $(kreadconfig6 --group KDE --key widgetStyle) == Union ]]; then
         kwriteconfig6 --file kdeglobals --group KDE --key widgetStyle "$(previous widgetStyle Breeze)"
     fi
+    restore KDE unionStyle
 fi
 if [[ $(kreadconfig6 --file dolphinrc --group ColorEffects:Inactive --key ChangeSelectionColor) == false ]]; then
     restore ColorEffects:Inactive ChangeSelectionColor dolphinrc
