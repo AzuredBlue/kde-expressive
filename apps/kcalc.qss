@@ -4,7 +4,7 @@ QPushButton[objectName="pb0"], QPushButton[objectName="pb1"], QPushButton[object
 QPushButton[objectName="pb4"], QPushButton[objectName="pb5"], QPushButton[objectName="pb6"], QPushButton[objectName="pb7"],
 QPushButton[objectName="pb8"], QPushButton[objectName="pb9"], QPushButton[objectName="pbPeriod"], QPushButton[objectName="pbEqual"] {
     border: 2px solid transparent;
-    border-radius: 20px;
+    border-radius: 12px;
     background-color: palette(base);
 }
 
@@ -16,10 +16,10 @@ QPushButton[objectName="pbEqual"] {
 
 QPushButton[objectName^="pb"]:hover, QPushButton[objectName^="pb"]:focus {
     border: 2px solid palette(highlight);
-    border-radius: 16px;
+    border-radius: 12px;
 }
 
 QPushButton[objectName^="pb"]:pressed {
     background-color: palette(midlight);
-    border-radius: 10px;
+    border-radius: 8px;
 }
