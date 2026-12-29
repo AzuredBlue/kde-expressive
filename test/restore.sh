@@ -28,7 +28,7 @@ magick -size 12x12 xc:red "$HOME/image.png"
 printf '[Choices]\ncursor=n\n' > "$XDG_DATA_HOME/kde-expressive/choices"
 printf '[General]\nColorScheme=Custom\nfont=Sans,11\nAccentColor=1,2,3\n[Icons]\nTheme=Papirus\n[KDE]\nwidgetStyle=Fusion\n' > "$XDG_CONFIG_HOME/kdeglobals"
 printf '[ColorEffects:Inactive]\nChangeSelectionColor=true\n' > "$XDG_CONFIG_HOME/dolphinrc"
-printf "@import \"base.css\";\r\n/* custom */" > "$HOME/original"
+printf "@import \"base.css\";\r\n/* kde-expressive.css was removed */" > "$HOME/original"
 cp "$HOME/original" "$HOME/style"
 ln -s "$HOME/style" "$XDG_CONFIG_HOME/gtk-4.0/gtk.css"
 ln -s desktop "$HOME/bin/kwriteconfig6"
@@ -39,6 +39,7 @@ ln -s desktop "$HOME/bin/kwriteconfig6"
 if interrupt="library org.kde.kwin.aurorae" ./install.sh light --yes; then exit 1; fi
 rm "$HOME/bin/kwriteconfig6"
 ./install.sh light --yes
+grep -Fxq "@import 'kde-expressive.css';" "$HOME/style"
 # A hard stop while refreshing the active palette must not replace the saved scheme.
 kwriteconfig6 --group General --key ColorScheme ExpressiveLightPending
 ./install.sh dark --yes

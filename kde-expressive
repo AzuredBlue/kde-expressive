@@ -234,7 +234,7 @@ def install_gtk(both, mode, data):
     (config / "kde-expressive.css").write_text(f"{header}{named_colors(roles)}\n:root {{\n{variables}    --dim-opacity: 70%;\n}}\n\n{shapes}{(HERE / 'gtk/gtk4.css').read_text()}")
     user_css = config / "gtk.css"
     lines = user_css.read_bytes().splitlines(keepends=True) if user_css.exists() else []
-    if not any(b"kde-expressive.css" in line for line in lines):
+    if not any(re.match(rb"""\s*@import\s+(?:url\(\s*)?['"]kde-expressive\.css['"]""", line) for line in lines):
         last_import = max((i for i, line in enumerate(lines) if line.startswith(b"@import") and line.endswith(b"\n")), default=-1)
         lines.insert(last_import + 1, b"@import 'kde-expressive.css';\n")
         try:
