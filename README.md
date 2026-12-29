@@ -88,11 +88,12 @@ Apps that load the cursor themselves, such as older GTK and X11 apps, show new c
 ```
 
 Folders, files, drives, messages and the power buttons become Material icons in the wallpaper's color.
+Interface icons give System Settings a matching set of symbols. On an existing install, turn them on in the installer.
 All other icons still come from the set underneath. It can be any icon theme, and its own files stay as they are.
 
 To keep more of that set, name the parts to draw: `./icons.py --only folders power`. The others are `files`, `drives` and `messages`.
 
-It only adds a small icon theme of its own, and `./uninstall.sh` removes it again. GTK apps show these icons in violet.
+It only adds a small icon theme of its own, and `./uninstall.sh` removes it again. GTK apps use fixed violet and grey colors for these icons.
 
 ## Colors for your other apps
 

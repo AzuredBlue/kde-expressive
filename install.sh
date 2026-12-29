@@ -44,26 +44,28 @@ fi
 
 # Everything the first time. Later the last choices, without a cursor or icons that were replaced in System Settings since.
 for part in gtk cursor splash folders files power; do printf -v $part %s "$(saved $part y)"; done
+interface=y
 base=$(icon_base)
 if [[ -z $first ]]; then
+    interface=$(saved interface n)  # updates from before this choice keep the existing icons
     if ! cursor_in_use; then cursor=n; fi
-    if ! icons_in_use; then folders=n files=n power=n; fi
+    if ! icons_in_use; then folders=n files=n power=n interface=n; fi
 fi
 old_cursor=$cursor old_gtk=$gtk old_splash=$splash
 
 flip() { if [[ ${!1} == y ]]; then printf -v "$1" n; else printf -v "$1" y; fi; }
-any_icons() { [[ $folders$files$power == *y* ]]; }
+any_icons() { [[ $folders$files$power$interface == *y* ]]; }
 
 # The menu. Mode and icon set have a value to step through, the others are on or off.
-rows=(mode gtk cursor splash folders files power base)
+rows=(mode gtk cursor splash folders files power interface base)
 declare -A label=(
     [mode]="Mode" [gtk]="GTK apps" [cursor]="Cursor" [splash]="Splash screen" [folders]="Folder icons"
-    [files]="File icons" [power]="Power icons" [base]="Other icons"
+    [files]="File icons" [power]="Power icons" [interface]="Interface icons" [base]="Other icons"
 )
 declare -A about=(
     [mode]="" [gtk]="GNOME apps and others that do not come from KDE" [cursor]="In the color of your wallpaper"
     [splash]="Shown while you log in" [folders]="In the color of your wallpaper" [files]="File types, drives and trash"
-    [power]="Shut down, log out, and signs in messages" [base]="The set for everything else"
+    [power]="Shut down, log out, and signs in messages" [interface]="System Settings categories" [base]="The set for everything else"
 )
 if [[ -z $has_gtk ]]; then about[gtk]="Needs the adw-gtk3 theme, see the README"; fi
 
@@ -144,7 +146,7 @@ if [[ -t 0 && -t 1 && -z $yes && (-n $first || -z $mode_given) ]]; then
     if [[ $cursor == y ]] && ! cursor_in_use; then rm -rf "$HOME/.icons/kde-expressive-cursors"; fi
     first=
 elif [[ -n $first ]]; then
-    folders=n files=n power=n  # nobody chose them
+    folders=n files=n power=n interface=n  # nobody chose them
 fi
 
 options=()
@@ -165,12 +167,13 @@ if any_icons; then
     if [[ $folders == y ]]; then parts+=(folders); fi
     if [[ $files == y ]]; then parts+=(files drives); fi
     if [[ $power == y ]]; then parts+=(power messages); fi
+    if [[ $interface == y ]]; then parts+=(interface); fi
     echo "Drawing the icons."
     ./icons.py "$base" --only "${parts[@]}" >/dev/null || echo "Could not make the icons. The rest is ready."
 fi
 
 if [[ -z $first ]]; then
-    for part in gtk cursor splash folders files power; do
+    for part in gtk cursor splash folders files power interface; do
         kwriteconfig6 --file "$choices" --group Choices --key $part "${!part}"
     done
 fi

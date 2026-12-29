@@ -1,0 +1,31 @@
+"""Check the overlay in a temporary icon theme without changing the desktop."""
+import os
+import runpy
+import sys
+import tempfile
+from pathlib import Path
+from unittest.mock import patch
+
+with tempfile.TemporaryDirectory() as home:
+    data = Path(home)
+    base = data / "icons/Test"
+    (base / "22").mkdir(parents=True)
+    (base / "index.theme").write_text("[Icon Theme]\nDirectories=22\n[22]\nSize=22\n")
+    proxy = base / "22/preferences-system-network-proxy.svg"
+    proxy.write_text("original")
+    theme = data / "icons/kde-expressive"
+    with patch.dict(os.environ, HOME=home, XDG_DATA_HOME=home, XDG_DATA_DIRS=home), patch("subprocess.run") as run:
+        run.return_value.stdout = "Test"
+        run.return_value.returncode = 0
+        for part in ("interface", "folders"):
+            sys.argv = ["icons.py", "Test", "--only", part]
+            runpy.run_path(str(Path(__file__).resolve().parents[1] / "icons.py"), run_name="__main__")
+            for folder in ("small", "places"):
+                icons = theme / folder
+                assert (icons / "preferences-system-network.svg").exists() == (part == "interface")
+                assert (icons / "folder.svg").exists() == (part == "folders")
+                if part == "interface":
+                    assert (icons / proxy.name).samefile(proxy)
+                else:
+                    assert not (icons / proxy.name).exists()
+    assert proxy.read_text() == "original"

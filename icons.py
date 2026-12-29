@@ -84,7 +84,43 @@ DRIVES = {
     "network-workgroup network-server": "lan",
     "user-trash user-trash-full": "delete",
 }
-PARTS = ("folders", "power", "files", "drives", "messages")
+# System Settings uses the text color even on the selected row, where the accent disappears.
+SETTINGS = {
+    "preferences-desktop": "tune",
+    "preferences-desktop-keyboard": "keyboard",
+    "preferences-desktop-mouse": "mouse",
+    "preferences-desktop-touchscreen": "touch_app",
+    "preferences-desktop-sound": "volume_up",
+    "preferences-desktop-display": "desktop_windows",
+    "preferences-desktop-accessibility": "accessibility_new",
+    "preferences-system-bluetooth": "bluetooth",
+    "preferences-system-disks": "storage",
+    "preferences-system-network": "wifi",
+    "preferences-online-accounts": "manage_accounts",
+    "preferences-desktop-wallpaper": "wallpaper",
+    "preferences-desktop-theme-global": "palette",
+    "preferences-desktop-font": "text_fields",
+    "preferences-desktop-animations": "animation",
+    "preferences-desktop-notification-bell": "notifications",
+    "preferences-desktop-default-applications": "apps",
+    "preferences-system-windows": "select_window",
+    "preferences-desktop-activities": "dashboard",
+    "preferences-desktop-search": "search",
+    "preferences-desktop-user-password": "lock",
+    "preferences-security": "shield",
+    "kwalletmanager": "account_balance_wallet",
+    "preferences-system-time": "schedule",
+    "preferences-desktop-feedback": "feedback",
+    "preferences-desktop-locale": "language",
+    "tools-check-spelling": "spellcheck",
+    "lighttable": "contrast",
+    "ktip": "info",
+    "preferences-system-power-management": "battery_saver",
+    "preferences-system-users": "group",
+    "system-run": "play_circle",
+    "preferences-system-login": "login",
+}
+PARTS = ("folders", "power", "files", "drives", "messages", "interface")
 # The colors that Dolphin offers for a folder. KDE would show the plain folder for any "folder-..." missing here.
 COLORS = {
     "red": "#e5584f", "orange": "#ee8a3a", "yellow": "#e3b92f", "green": "#58ab5c", "cyan": "#35b0b8", "blue": "#4f8fea",
@@ -266,6 +302,9 @@ def draw(parts, light):
             for name in names.split():
                 large[name] = tile(sign, colors)
                 small[name] = small[f"{name}-symbolic"] = large[f"{name}-symbolic"] = line(sign)
+    if "interface" in parts:
+        for name, sign in SETTINGS.items():
+            small[name] = large[name] = line(sign)
     return small, large
 
 
@@ -298,6 +337,50 @@ def base():
     return index["Icon Theme"]["Inherits"].split(",")[0]
 
 
+def keep_specific(underneath, names, drawn):
+    """KDE tries preferences-system-network before preferences-system-network-proxy underneath.
+    Link the longer names here so they keep their original pictures, including status variants.
+    """
+    prefixes = tuple(name + "-" for name in names)
+    roots = [Path.home() / ".icons", theme.parent, *(Path(d) / "icons" for d in
+             (os.environ.get("XDG_DATA_DIRS") or "/usr/local/share:/usr/share").split(":"))]
+    seen = {theme.name}
+    pending = underneath.split(",")
+    while pending:
+        base = pending.pop(0)
+        if base in seen:
+            continue
+        seen.add(base)
+        folders = [root / base for root in roots if (root / base).is_dir()]
+        index = configparser.ConfigParser(interpolation=None, strict=False)
+        try:
+            index.read([folder / "index.theme" for folder in reversed(folders)])
+        except (configparser.Error, UnicodeError):
+            continue
+        if "Icon Theme" not in index:
+            continue
+        settings = index["Icon Theme"]
+        pending[:0] = [name.strip() for name in settings.get("Inherits", "").split(",") if name.strip()]
+        matches = {}
+        for directory in settings.get("Directories", "").split(","):
+            directory = directory.strip()
+            if not directory or not index.get(directory, "Size", fallback="").isdigit():
+                continue
+            size = index.getint(directory, "Size")
+            for folder in folders:
+                path = folder / directory
+                if path.is_dir():
+                    for file in os.listdir(path):
+                        if file.startswith(prefixes) and file.endswith((".svg", ".svgz", ".png", ".xpm")) and (path / file).is_file():
+                            matches.setdefault(Path(file).stem, []).append((size, path / file))
+        for name, options in matches.items():
+            if name not in drawn:
+                for folder, target in (("small", 22), ("places", 48)):
+                    _, icon = min(options, key=lambda pair: abs(pair[0] - target))
+                    (theme / folder / icon.name).symlink_to(icon)
+                drawn.add(name)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("icons", nargs="?", help="the icon theme for everything else, such as Papirus-Dark. Default: the one in use")
@@ -318,6 +401,8 @@ def main():
         (theme / folder).mkdir(parents=True)
         for name, content in icons.items():
             (theme / folder / f"{name}.svg").write_text(content)
+    if "interface" in args.only:
+        keep_specific(underneath, SETTINGS, set(small) | set(large))
     (theme / "index.theme").write_text(f"""[Icon Theme]
 Name=Expressive
 Comment=Material icons in the color of the wallpaper, on top of {inherits}
