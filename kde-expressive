@@ -334,8 +334,8 @@ def apply(mode, gtk, splash, first, recolor=True):
                     for key in ("AccentColor", "accentColorFromWallpaper")] + commands
         commands += [
             ["plasma-apply-desktoptheme", "kde-expressive"],
-            ["kwriteconfig6", "--file", "kdeglobals", "--group", "KDE", "--key", "widgetStyle", "Union"],
             ["kwriteconfig6", "--file", "kdeglobals", "--group", "KDE", "--key", "unionStyle", "kde-expressive"],
+            ["kwriteconfig6", "--file", "kdeglobals", "--group", "KDE", "--key", "widgetStyle", "Union"],
             # Dolphin would write selected names for a pale tile whenever its file view loses focus. See lists.css.
             ["kwriteconfig6", "--file", "dolphinrc", "--group", "ColorEffects:Inactive", "--key", "ChangeSelectionColor", "false"],
         ]

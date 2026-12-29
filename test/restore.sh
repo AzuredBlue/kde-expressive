@@ -12,7 +12,7 @@ echo "${0##*/} $*" >> "$HOME/calls"
 case ${0##*/} in
     kwriteconfig6)
         /usr/bin/kwriteconfig6 "$@" || exit 1
-        if [[ $* == *unionStyle*--delete* ]]; then exit 1; fi ;;
+        if [[ $* == *"$interrupt"* ]]; then kill -TERM "$PPID"; fi ;;
     plasma-apply-colorscheme) kwriteconfig6 --group General --key ColorScheme "$1" ;;
     plasma-apply-desktoptheme) kwriteconfig6 --file plasmarc --group Theme --key name "$1" ;;
     busctl) echo '{"data":[{"Image":{"data":"file:///tmp/unused"},"wallpaperPlugin":{"data":"org.kde.slideshow"}}]}' | sed "s|/tmp/unused|$HOME/image.png|" ;;
@@ -29,10 +29,13 @@ printf '[ColorEffects:Inactive]\nChangeSelectionColor=true\n' > "$XDG_CONFIG_HOM
 printf "@import \"base.css\";\r\n/* custom */" > "$HOME/original"
 cp "$HOME/original" "$HOME/style"
 ln -s "$HOME/style" "$XDG_CONFIG_HOME/gtk-4.0/gtk.css"
+ln -s desktop "$HOME/bin/kwriteconfig6"
+if interrupt="widgetStyle Union" ./install.sh light --yes; then exit 1; fi
+rm "$HOME/bin/kwriteconfig6"
 ./install.sh light --yes
 ./install.sh dark --yes
 ln -s desktop "$HOME/bin/kwriteconfig6"
-if ./uninstall.sh; then exit 1; fi
+if interrupt="unionStyle --delete" ./uninstall.sh; then exit 1; fi
 rm "$HOME/bin/kwriteconfig6"
 ./uninstall.sh
 grep -qx ChangeSelectionColor=true "$XDG_CONFIG_HOME/dolphinrc"
