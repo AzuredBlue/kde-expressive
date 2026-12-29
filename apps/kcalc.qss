@@ -14,12 +14,35 @@ QPushButton[objectName="pbEqual"] {
     background-color: palette(alternate-base);
 }
 
-QPushButton[objectName^="pb"]:hover, QPushButton[objectName^="pb"]:focus {
-    border: 2px solid palette(highlight);
-    border-radius: 12px;
+/* Let Union paint hover and press on the operation keys. A border alone clears their fill. */
+QPushButton[objectName="pb0"]:hover, QPushButton[objectName="pb1"]:hover, QPushButton[objectName="pb2"]:hover, QPushButton[objectName="pb3"]:hover,
+QPushButton[objectName="pb4"]:hover, QPushButton[objectName="pb5"]:hover, QPushButton[objectName="pb6"]:hover, QPushButton[objectName="pb7"]:hover,
+QPushButton[objectName="pb8"]:hover, QPushButton[objectName="pb9"]:hover, QPushButton[objectName="pbPeriod"]:hover,
+QPushButton[objectName="pbEqual"]:hover {
+    background-color: palette(midlight);
 }
 
-QPushButton[objectName^="pb"]:pressed {
-    background-color: palette(midlight);
+QPushButton[objectName^="pb"]:focus {
+    background-color: palette(light);
+    border: 2px solid palette(highlight);
+    border-radius: 14px;
+}
+
+QPushButton[objectName^="pb"]:focus:pressed,
+QPushButton[objectName="pb0"]:pressed, QPushButton[objectName="pb1"]:pressed, QPushButton[objectName="pb2"]:pressed, QPushButton[objectName="pb3"]:pressed,
+QPushButton[objectName="pb4"]:pressed, QPushButton[objectName="pb5"]:pressed, QPushButton[objectName="pb6"]:pressed, QPushButton[objectName="pb7"]:pressed,
+QPushButton[objectName="pb8"]:pressed, QPushButton[objectName="pb9"]:pressed, QPushButton[objectName="pbPeriod"]:pressed {
+    background-color: palette(light);
     border-radius: 8px;
+}
+
+QPushButton[objectName="pbEqual"]:focus {
+    border: 5px solid palette(text);
+    border-radius: 24px;
+}
+
+QPushButton[objectName="pbEqual"]:pressed,
+QPushButton[objectName="pbEqual"]:focus:pressed {
+    background-color: palette(light);
+    border-radius: 18px;
 }
