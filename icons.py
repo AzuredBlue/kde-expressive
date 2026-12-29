@@ -100,8 +100,7 @@ SVG = """<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64">
  <style id="current-color-scheme" type="text/css">.ColorScheme-Accent{{color:#8f7fd6}}.ColorScheme-HighlightedText{{color:#1f1540}}</style>
  <path class="ColorScheme-HighlightedText" fill="none" stroke="currentColor" stroke-opacity="0.72" stroke-width="4" d="{top}V48A8 8 0 0 1 52 56H12A8 8 0 0 1 4 48V16A8 8 0 0 1 12 8Z"/>
  <path class="ColorScheme-Accent" fill="currentColor" d="{back}"/>
- <path class="ColorScheme-HighlightedText" fill="currentColor" fill-opacity="0.35" d="{back}"/>
- <path fill-opacity="0.3" d="{back}"/>
+ <path class="ColorScheme-HighlightedText" fill="currentColor" fill-opacity="0.5" d="{back}"/>
  <rect class="ColorScheme-Accent" fill="currentColor" x="4" y="20" width="56" height="36" rx="8"/>
  <rect class="ColorScheme-HighlightedText" fill="currentColor" fill-opacity="0.08" x="4" y="20" width="56" height="36" rx="8"/>
  <path class="ColorScheme-HighlightedText" fill="currentColor" transform="{place}" d="{symbol}"/>
@@ -242,6 +241,8 @@ def draw(parts, light):
                 icons |= dict.fromkeys(names.split(), (LIGHT if light else SVG).format(top=FOLDER_TOP, back=BACK, place=place, symbol=sign or "M0 0", **colors))
             icons["user-desktop-symbolic"] = SYMBOLIC.format(symbol=SYMBOLS["user-desktop folder-desktop"])
             plain = SVG.format(top=FOLDER_TOP, back=BACK, place=place, symbol="M0 0")
+            # With one color for everything, only black can set the tab apart.
+            plain = plain.replace('class="ColorScheme-HighlightedText" fill="currentColor" fill-opacity="0.5"', 'fill-opacity="0.3"')
             icons |= {f"folder-{name}": plain.replace("currentColor", color) for name, color in COLORS.items()}
     if "power" in parts:
         for names, (waves, depth, sign) in POWER.items():
