@@ -548,6 +548,7 @@ def main():
         made_from = f"{args.mode} {args.type} {args.image} {Path(args.image).stat().st_mtime if args.image else args.color}"
         idle = args.sync and (not args.mode or not args.image)
         if not idle and not (args.sync and all(scheme.exists() for scheme in schemes.values())
+                             and (data / "kde-expressive/colors.json").is_file()
                              and source.exists() and source.read_text() == made_from):
             break
         if last_try:
@@ -569,6 +570,11 @@ def main():
     colors = {mode: color_scheme(both, mode) for mode in schemes}
     recolor = not scheme.exists() or scheme.read_text() != colors[args.mode]
     same = all(schemes[mode].exists() and schemes[mode].read_text() == colors[mode] for mode in schemes)
+    shared = {mode: syntax_theme.shared(palette, tint) for mode, palette in both.items()}
+    # Replaced in one step, so a watcher always reads a complete file.
+    pending = data / "kde-expressive/colors.json.new"
+    pending.write_text(json.dumps(shared[args.mode] | syntax_theme.matugen(shared, args.mode, color, args.image)) + "\n")
+    pending.replace(pending.with_suffix(""))
     if args.sync and same and source.exists() and source.read_text().startswith(args.mode + " "):
         source.write_text(made_from)
         return print("The colors already match the wallpaper.")
@@ -597,11 +603,6 @@ def main():
     (konsole / "Expressive.colorscheme").write_text(syntax_theme.terminal(roles, "Expressive", tint))
     if not (konsole / "Expressive.profile").exists():  # it may hold the user's own font by now
         (konsole / "Expressive.profile").write_text("[General]\nName=Expressive\nParent=FALLBACK/\n\n[Appearance]\nColorScheme=Expressive\n")
-    shared = {mode: syntax_theme.shared(palette, tint) for mode, palette in both.items()}
-    # Replaced in one step, so a watcher always reads a complete file.
-    pending = data / "kde-expressive/colors.json.new"
-    pending.write_text(json.dumps(shared[args.mode] | syntax_theme.matugen(shared, args.mode, color, args.image)) + "\n")
-    pending.replace(pending.with_suffix(""))
     print(f"Style:  {style}\nColors: {scheme}\nPlasma: {plasma}\nEditor: {editor}")
     if args.gtk:
         install_gtk(both, args.mode, data)

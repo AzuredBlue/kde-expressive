@@ -43,6 +43,12 @@ stamp=$XDG_DATA_HOME/union/styles/kde-expressive/source.txt
 : > "$stamp"
 ./kde-expressive --sync --gtk --no-cursor
 grep -q '^dark ' "$stamp"
+# Two different wallpapers can give exactly the same colors.
+cp "$HOME/image.png" "$HOME/second.png"
+sed -i 's/image.png/second.png/' "$HOME/bin/desktop"
+./kde-expressive --sync --gtk --no-cursor
+python3 -c 'import json, sys; assert json.load(open(sys.argv[1]))["image"] == sys.argv[2]' \
+    "$XDG_DATA_HOME/kde-expressive/colors.json" "$HOME/second.png"
 ln -s desktop "$HOME/bin/kwriteconfig6"
 if interrupt="unionStyle --delete" ./uninstall.sh; then exit 1; fi
 rm "$HOME/bin/kwriteconfig6"
