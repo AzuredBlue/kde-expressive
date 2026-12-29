@@ -28,6 +28,12 @@ def contrast(first, second):
 def check(seed):
     both = {mode: theme["material_roles"](seed, "expressive", mode) for mode in ("light", "dark")}
     for mode in both:
+        terminal = configparser.ConfigParser()
+        terminal.read_string(theme["syntax_theme"].terminal(both[mode], "Test", theme["tint"]))
+        ratio = contrast(terminal["Color0Intense"]["Color"], terminal["Background"]["Color"])
+        if ratio < 4.5:
+            yield f"{seed} {mode} Konsole bright black: {ratio:.2f}:1"
+
         editor = json.loads(theme["syntax_theme"].build(both[mode], "Test", theme["tint"]))
         for style in ("Comment", "Operator", "Normal"):
             ratio = contrast(editor["text-styles"][style]["text-color"], editor["editor-colors"]["BracketMatching"])

@@ -35,13 +35,18 @@ EDITOR = {
 
 # Terminal colors: black, red, green, yellow, blue, magenta, cyan, white
 TERMINAL = ("surface_container_highest", "error", "green", "orange", "blue", "pink", "teal", "on_surface_variant")
-TERMINAL_INTENSE = ("outline", "error", "green", "orange", "blue", "pink", "teal", "on_surface")
+TERMINAL_INTENSE = ("grey", "error", "green", "orange", "blue", "pink", "teal", "on_surface")
 
 
 def palette(roles, tint):
     # The accent of a green wallpaper is so light that every hue would turn white.
     base = "#" + "".join(f"{min(int(roles['primary'][i:i + 2], 16), 200):02x}" for i in (1, 3, 5))
-    return roles | {hue: tint(base, value, 0.1, 1) for hue, value in HUES.items()}
+    # ANSI bright black is often used for muted text. Keep it between the outline and ANSI white.
+    grey = "#" + "".join(
+        f"{round(0.4 * int(roles['outline'][i:i + 2], 16) + 0.6 * int(roles['on_surface_variant'][i:i + 2], 16)):02x}"
+        for i in (1, 3, 5)
+    )
+    return roles | {"grey": grey} | {hue: tint(base, value, 0.1, 1) for hue, value in HUES.items()}
 
 
 def terminal(roles, name, tint):
