@@ -4,7 +4,7 @@ A compact **Material 3 Expressive** theme for KDE Plasma that takes its colors f
 
 An independent project, not made or endorsed by KDE.
 
-![Green and pink wallpapers, dark and light](previews/pink-green.png)
+![Plasma and Dolphin folders change color with the wallpaper](previews/live.webp)
 
 - **One look everywhere:** KDE and GTK apps, titlebars, the panel and its pop-ups, Kate and Konsole
 - **Follows your wallpaper:** change the picture and the colors change with it
