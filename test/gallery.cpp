@@ -193,8 +193,10 @@ int main(int argc, char **argv)
     w.resize(960, 760);
     w.show();
     // Let deferred polishing and the style's own hover handling settle before grabbing.
+    QTimer::singleShot(200, [=] { menu->popup(QPoint(0, 0)); }); // Union applies disabled colors on opening
     QTimer::singleShot(400, [&] {
         shot->setPixmap(menu->grab());
+        menu->hide();
         QTimer::singleShot(200, [&] {
             const bool ok = w.grab().save(QString::fromLocal8Bit(argc > 1 ? argv[1] : "gallery.png"));
             app.exit(ok ? 0 : 1);
