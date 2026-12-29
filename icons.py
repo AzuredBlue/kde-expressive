@@ -2,7 +2,8 @@
 """Material icons in the color of the wallpaper, on top of the icons in use now, such as Papirus.
 
 Makes one small icon theme that draws folders, files, drives, messages and power buttons. It takes everything else from
-those icons, which stay as they are. KDE colors them itself, so nothing has to run when the wallpaper changes.
+those icons, which stay as they are. KDE colors them itself. Only light mode needs softer folders and
+files than KDE offers, so kde-expressive draws those again when the wallpaper changes.
 """
 import argparse
 import configparser
@@ -106,6 +107,15 @@ SVG = """<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64">
  <path class="ColorScheme-HighlightedText" fill="currentColor" transform="{place}" d="{symbol}"/>
 </svg>
 """
+# Light mode: as soft as in the dark. The light edge only shows on an accent selection or a picture.
+LIGHT = """<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64">
+ <style id="current-color-scheme" type="text/css">.ColorScheme-HighlightedText{{color:#ffffff}}</style>
+ <path class="ColorScheme-HighlightedText" fill="none" stroke="currentColor" stroke-opacity="0.72" stroke-width="4" d="{top}V48A8 8 0 0 1 52 56H12A8 8 0 0 1 4 48V16A8 8 0 0 1 12 8Z"/>
+ <path fill="{tab}" d="{back}"/>
+ <rect fill="{front}" x="4" y="20" width="56" height="36" rx="8"/>
+ <path fill="{sign}" transform="{place}" d="{symbol}"/>
+</svg>
+"""
 STYLE = (
     '<style id="current-color-scheme" type="text/css">.ColorScheme-Accent{color:#8f7fd6}.ColorScheme-HighlightedText{color:#1f1540}'
     ".ColorScheme-Background{color:#ffffff}.ColorScheme-Text{color:#808080}.ColorScheme-NeutralText{color:#c26a1c}.ColorScheme-NegativeText{color:#d0405a}</style>"
@@ -152,8 +162,11 @@ def shape(path, name, color, on):
     return picture(64, f'<path class="ColorScheme-{color}" fill="currentColor" d="{path}"/>', symbol(name, on, 34, 32))
 
 
-def tile(name):
+def tile(name, colors=None):
     """A pale tile with the symbol in the strong color. Solid, so that the symbol also shows on the tile of a selected file."""
+    if colors:  # fixed ones, so that it stays readable for the moment between a switch to dark mode and the next drawing
+        sign = symbol(name, "Accent", 34, 32).replace("currentColor", colors["accent"])
+        return picture(64, f'<rect fill="{colors["tile"]}" x="6" y="6" width="52" height="52" rx="14"/>', sign)
     layers = (f'<rect class="ColorScheme-{color}" fill="currentColor" fill-opacity="{strength}" x="6" y="6" width="52" height="52" rx="14"/>'
               for color, strength in (("Background", 1), ("Accent", 0.24)))
     return picture(64, *layers, symbol(name, "Accent", 34, 32))
@@ -196,6 +209,79 @@ def installed():
     return sorted(set(found) - {theme.name, "hicolor"}, key=str.lower)
 
 
+def soft_colors():
+    """The folders and files of light mode, from the installed colors of both modes."""
+    def read(mode, group):
+        scheme = configparser.ConfigParser()
+        scheme.read(theme.parents[1] / f"color-schemes/Expressive{mode}.colors")
+        return [int(value) for value in scheme[f"Colors:{group}"]["BackgroundNormal"].split(",")]
+
+    def mix(first, second, share):
+        return [a + (b - a) * share for a, b in zip(first, second)]
+
+    def luminance(color):
+        r, g, b = (c / 255 / 12.92 if c <= 10.31 else ((c / 255 + 0.055) / 1.055) ** 2.4 for c in color)
+        return 0.2126 * r + 0.7152 * g + 0.0722 * b
+
+    accent, pastel, view = read("Light", "Selection"), read("Dark", "Selection"), read("Light", "View")
+    # Pastel green and yellow are almost white, so they take more of the accent.
+    share = next(share / 100 for share in range(10, 101)
+                 if share == 100 or (luminance(view) + 0.05) / (luminance(mix(pastel, accent, share / 100)) + 0.05) >= 1.45)
+    front = mix(pastel, accent, share)
+    colors = {"front": front, "tab": mix(front, accent, 0.5), "sign": mix(accent, (0, 0, 0), 0.3), "accent": accent, "tile": mix(view, front, 0.6)}
+    return {name: "#" + "".join(f"{round(c):02x}" for c in color) for name, color in colors.items()}
+
+
+def draw(parts, light):
+    """The small and the large icons of these parts, by name."""
+    small, large = {}, {}
+    colors = soft_colors() if light else {}
+    if "folders" in parts:
+        for icons, place in (small, PLACES["small"]), (large, PLACES["places"]):
+            for names, sign in SYMBOLS.items():
+                icons |= dict.fromkeys(names.split(), (LIGHT if light else SVG).format(top=FOLDER_TOP, back=BACK, place=place, symbol=sign or "M0 0", **colors))
+            icons["user-desktop-symbolic"] = SYMBOLIC.format(symbol=SYMBOLS["user-desktop folder-desktop"])
+            plain = SVG.format(top=FOLDER_TOP, back=BACK, place=place, symbol="M0 0")
+            icons |= {f"folder-{name}": plain.replace("currentColor", color) for name, color in COLORS.items()}
+    if "power" in parts:
+        for names, (waves, depth, sign) in POWER.items():
+            for name in names.split():
+                large[name] = shape(wavy(waves, depth), sign, "Accent", "HighlightedText")
+                small[name] = small[f"{name}-symbolic"] = large[f"{name}-symbolic"] = line(sign)
+    if "messages" in parts:
+        for name, (waves, depth, sign, small_sign, color) in MESSAGES.items():
+            large[name] = shape(wavy(waves, depth), sign, color, "Background")
+            small[name] = line(small_sign, color)
+            # Kirigami inline messages use emblems, even at small sizes on high-DPI screens.
+            if name != "dialog-question":
+                emblem = name.replace("dialog-", "emblem-")
+                small[emblem] = large[emblem] = small[name]
+            small[f"{name}-symbolic"] = large[f"{name}-symbolic"] = line(small_sign)
+    if "files" in parts:
+        for name, sign in file_types().items():
+            large[name], small[name] = tile(sign, colors), line(sign, "Accent")
+    if "drives" in parts:
+        for names, sign in DRIVES.items():
+            for name in names.split():
+                large[name] = tile(sign, colors)
+                small[name] = small[f"{name}-symbolic"] = large[f"{name}-symbolic"] = line(sign)
+    return small, large
+
+
+def redraw(light):
+    """Draw the folders and files again, where they are in use. Tells whether any changed."""
+    parts = [part for part, icon in {"folders": "folder", "files": "application-pdf", "drives": "drive-harddisk"}.items()
+             if (theme / f"places/{icon}.svg").exists()]
+    changed = False
+    for folder, icons in zip(("small", "places"), draw(parts, light)):
+        for name, content in icons.items():
+            file = theme / folder / f"{name}.svg"
+            if not file.exists() or file.read_text() != content:
+                file.write_text(content)
+                changed = True
+    return changed
+
+
 def in_use():
     return subprocess.run(["kreadconfig6", "--group", "Icons", "--key", "Theme", "--default", "breeze"],
                           check=True, stdout=subprocess.PIPE, text=True).stdout.strip()
@@ -224,36 +310,8 @@ def main():
     inherits = args.icons or base()
     # Some themes, such as Adwaita, lack icons that KDE needs. KDE only looks in Breeze by itself for the theme in use.
     underneath = ",".join(dict.fromkeys([inherits, "breeze", "hicolor"]))
-    small, large = {}, {}
-    if "folders" in args.only:
-        for icons, place in (small, PLACES["small"]), (large, PLACES["places"]):
-            for names, sign in SYMBOLS.items():
-                icons |= dict.fromkeys(names.split(), SVG.format(top=FOLDER_TOP, back=BACK, place=place, symbol=sign or "M0 0"))
-            icons["user-desktop-symbolic"] = SYMBOLIC.format(symbol=SYMBOLS["user-desktop folder-desktop"])
-            plain = SVG.format(top=FOLDER_TOP, back=BACK, place=place, symbol="M0 0")
-            icons |= {f"folder-{name}": plain.replace("currentColor", color) for name, color in COLORS.items()}
-    if "power" in args.only:
-        for names, (waves, depth, sign) in POWER.items():
-            for name in names.split():
-                large[name] = shape(wavy(waves, depth), sign, "Accent", "HighlightedText")
-                small[name] = small[f"{name}-symbolic"] = large[f"{name}-symbolic"] = line(sign)
-    if "messages" in args.only:
-        for name, (waves, depth, sign, small_sign, color) in MESSAGES.items():
-            large[name] = shape(wavy(waves, depth), sign, color, "Background")
-            small[name] = line(small_sign, color)
-            # Kirigami inline messages use emblems, even at small sizes on high-DPI screens.
-            if name != "dialog-question":
-                emblem = name.replace("dialog-", "emblem-")
-                small[emblem] = large[emblem] = small[name]
-            small[f"{name}-symbolic"] = large[f"{name}-symbolic"] = line(small_sign)
-    if "files" in args.only:
-        for name, sign in file_types().items():
-            large[name], small[name] = tile(sign), line(sign, "Accent")
-    if "drives" in args.only:
-        for names, sign in DRIVES.items():
-            for name in names.split():
-                large[name] = tile(sign)
-                small[name] = small[f"{name}-symbolic"] = large[f"{name}-symbolic"] = line(sign)
+    mode = subprocess.run(["kreadconfig6", "--group", "General", "--key", "ColorScheme"], check=True, stdout=subprocess.PIPE, text=True).stdout
+    small, large = draw(args.only, light=mode.startswith("ExpressiveLight"))
     for folder, icons in ("small", small), ("places", large):
         shutil.rmtree(theme / folder, ignore_errors=True)  # what an earlier run made
         (theme / folder).mkdir(parents=True)
