@@ -38,6 +38,11 @@ if interrupt="library org.kde.kwin.aurorae" ./install.sh light --yes; then exit 
 rm "$HOME/bin/kwriteconfig6"
 ./install.sh light --yes
 ./install.sh dark --yes
+# A stop between truncating the cache and writing its contents.
+stamp=$XDG_DATA_HOME/union/styles/kde-expressive/source.txt
+: > "$stamp"
+./kde-expressive --sync --gtk --no-cursor
+grep -q '^dark ' "$stamp"
 ln -s desktop "$HOME/bin/kwriteconfig6"
 if interrupt="unionStyle --delete" ./uninstall.sh; then exit 1; fi
 rm "$HOME/bin/kwriteconfig6"

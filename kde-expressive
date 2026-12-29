@@ -569,7 +569,7 @@ def main():
     colors = {mode: color_scheme(both, mode) for mode in schemes}
     recolor = not scheme.exists() or scheme.read_text() != colors[args.mode]
     same = all(schemes[mode].exists() and schemes[mode].read_text() == colors[mode] for mode in schemes)
-    if args.sync and same and source.exists() and source.read_text().split()[0] == args.mode:
+    if args.sync and same and source.exists() and source.read_text().startswith(args.mode + " "):
         source.write_text(made_from)
         return print("The colors already match the wallpaper.")
     shutil.copytree(HERE / "style", style, dirs_exist_ok=True)
