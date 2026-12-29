@@ -339,7 +339,7 @@ def apply(mode, gtk, splash, first, recolor=True):
             # Dolphin would write selected names for a pale tile whenever its file view loses focus. See lists.css.
             ["kwriteconfig6", "--file", "dolphinrc", "--group", "ColorEffects:Inactive", "--key", "ChangeSelectionColor", "false"],
         ]
-        for key, value in (("library", "org.kde.kwin.aurorae"), ("theme", "kwin4_decoration_kde_expressive")):
+        for key, value in (("theme", "kwin4_decoration_kde_expressive"), ("library", "org.kde.kwin.aurorae")):
             commands.append(["kwriteconfig6", "--file", "kwinrc", "--group", "org.kde.kdecoration2", "--key", key, value])
         commands.append(["gdbus", "call", "--session", "--dest", "org.kde.KWin", "--object-path", "/KWin", "--method", "org.kde.KWin.reconfigure"])
     shown = subprocess.run(["kreadconfig6", "--file", "ksplashrc", "--group", "KSplash", "--key", "Theme"], stdout=subprocess.PIPE, text=True).stdout
