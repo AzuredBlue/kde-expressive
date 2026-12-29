@@ -63,6 +63,10 @@ kwriteconfig6 --file dolphinrc --group ColorEffects:Inactive --key ChangeSelecti
 ./uninstall.sh
 grep -qx ChangeSelectionColor=false "$XDG_CONFIG_HOME/dolphinrc"
 grep -qx library=custom.library "$XDG_CONFIG_HOME/kwinrc"
+# Older versions did not save the Dolphin setting, so there it is always ours.
+kwriteconfig6 --file "$XDG_DATA_HOME/kde-expressive/previous" --group Previous --key ColorScheme Custom
+./uninstall.sh
+if grep -q ChangeSelectionColor "$XDG_CONFIG_HOME/dolphinrc"; then exit 1; fi
 
 # A managed, read-only stylesheet must not stop installation or be rewritten on removal.
 chmod 444 "$HOME/style"
