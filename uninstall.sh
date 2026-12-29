@@ -47,7 +47,8 @@ if [[ $(kreadconfig6 --group KDE --key unionStyle) == kde-expressive ]]; then
     fi
     restore KDE unionStyle
 fi
-if [[ $(kreadconfig6 --file dolphinrc --group ColorEffects:Inactive --key ChangeSelectionColor) == false ]]; then
+if grep -q "^ChangeSelectionColor=" "$data/kde-expressive/previous" 2>/dev/null &&
+        [[ $(kreadconfig6 --file dolphinrc --group ColorEffects:Inactive --key ChangeSelectionColor) == false ]]; then
     restore ColorEffects:Inactive ChangeSelectionColor dolphinrc
 fi
 titlebar=(--file kwinrc --group org.kde.kdecoration2)

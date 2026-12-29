@@ -40,3 +40,7 @@ for setting in ColorScheme=Custom font=Sans,11 AccentColor=1,2,3 Theme=Papirus w
     grep -qx "$setting" "$XDG_CONFIG_HOME/kdeglobals"
 done
 cmp "$HOME/original" "$HOME/style"
+# A second uninstall has no saved settings and must leave Dolphin alone.
+kwriteconfig6 --file dolphinrc --group ColorEffects:Inactive --key ChangeSelectionColor false
+./uninstall.sh
+grep -qx ChangeSelectionColor=false "$XDG_CONFIG_HOME/dolphinrc"
