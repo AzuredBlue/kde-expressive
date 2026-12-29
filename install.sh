@@ -65,7 +65,7 @@ declare -A label=(
 declare -A about=(
     [mode]="" [gtk]="GNOME apps and others that do not come from KDE" [cursor]="In the color of your wallpaper"
     [splash]="Shown while you log in" [folders]="In the color of your wallpaper" [files]="File types, drives and trash"
-    [power]="Shut down, log out, and signs in messages" [interface]="System Settings categories" [base]="The set for everything else"
+    [power]="Shut down, log out, and signs in messages" [interface]="System Settings, Kate and Konsole" [base]="The set for everything else"
 )
 if [[ -z $has_gtk ]]; then about[gtk]="Needs the adw-gtk3 theme, see the README"; fi
 

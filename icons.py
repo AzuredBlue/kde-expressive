@@ -120,6 +120,7 @@ SETTINGS = {
     "system-run": "play_circle",
     "preferences-system-login": "login",
 }
+APPS = {"preferences-system": "settings", "kate": "edit_note", "utilities-terminal": "terminal"}
 PARTS = ("folders", "power", "files", "drives", "messages", "interface")
 # The colors that Dolphin offers for a folder. KDE would show the plain folder for any "folder-..." missing here.
 COLORS = {
@@ -153,7 +154,7 @@ LIGHT = """<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64">
 """
 STYLE = (
     '<style id="current-color-scheme" type="text/css">.ColorScheme-Accent{color:#8f7fd6}.ColorScheme-HighlightedText{color:#1f1540}'
-    ".ColorScheme-Background{color:#ffffff}.ColorScheme-Text{color:#808080}.ColorScheme-NeutralText{color:#c26a1c}.ColorScheme-NegativeText{color:#d0405a}</style>"
+    ".ColorScheme-Highlight{color:#6850a5}.ColorScheme-Background{color:#ffffff}.ColorScheme-Text{color:#808080}.ColorScheme-NeutralText{color:#c26a1c}.ColorScheme-NegativeText{color:#d0405a}</style>"
 )
 # The panel's "Peek at Desktop" button. Without it, KDE would show the desktop folder there.
 SYMBOLIC = """<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="-4 -4 32 32">
@@ -193,8 +194,8 @@ def line(name, color="Text"):
     return picture(22, symbol(name, color, 20, 11))
 
 
-def shape(path, name, color, on):
-    return picture(64, f'<path class="ColorScheme-{color}" fill="currentColor" d="{path}"/>', symbol(name, on, 34, 32))
+def shape(path, name, color, on, size=34):
+    return picture(64, f'<path class="ColorScheme-{color}" fill="currentColor" d="{path}"/>', symbol(name, on, size, 32))
 
 
 def tile(name, colors=None):
@@ -305,6 +306,11 @@ def draw(parts, light):
     if "interface" in parts:
         for name, sign in SETTINGS.items():
             small[name] = large[name] = line(sign)
+        # Highlight and Background swap on selected rows. Accent would hide the symbol there.
+        circle = wavy(0, 0)
+        for name, sign in APPS.items():
+            small[name] = shape(circle, sign, "Highlight", "Background", 40)
+            large[name] = shape(circle, sign, "Highlight", "Background")
     return small, large
 
 
@@ -402,7 +408,7 @@ def main():
         for name, content in icons.items():
             (theme / folder / f"{name}.svg").write_text(content)
     if "interface" in args.only:
-        keep_specific(underneath, SETTINGS, set(small) | set(large))
+        keep_specific(underneath, SETTINGS | APPS, set(small) | set(large))
     (theme / "index.theme").write_text(f"""[Icon Theme]
 Name=Expressive
 Comment=Material icons in the color of the wallpaper, on top of {inherits}

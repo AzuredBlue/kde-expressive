@@ -24,6 +24,7 @@ with tempfile.TemporaryDirectory() as home:
                 icons = theme / folder
                 assert (icons / "preferences-system-network.svg").exists() == (part == "interface")
                 assert (icons / "folder.svg").exists() == (part == "folders")
+                assert (icons / "kate.svg").exists() == (part == "interface")
                 if part == "interface":
                     assert (icons / proxy.name).samefile(proxy)
                 else:
