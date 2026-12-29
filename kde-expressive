@@ -594,7 +594,11 @@ def main():
     (konsole / "Expressive.colorscheme").write_text(syntax_theme.terminal(roles, "Expressive", tint))
     if not (konsole / "Expressive.profile").exists():  # it may hold the user's own font by now
         (konsole / "Expressive.profile").write_text("[General]\nName=Expressive\nParent=FALLBACK/\n\n[Appearance]\nColorScheme=Expressive\n")
-    (data / "kde-expressive/colors.json").write_text(syntax_theme.shared(roles, tint))
+    shared = {mode: syntax_theme.shared(palette, tint) for mode, palette in both.items()}
+    # Replaced in one step, so a watcher always reads a complete file.
+    pending = data / "kde-expressive/colors.json.new"
+    pending.write_text(json.dumps(shared[args.mode] | syntax_theme.matugen(shared, args.mode, color, args.image)) + "\n")
+    pending.replace(pending.with_suffix(""))
     print(f"Style:  {style}\nColors: {scheme}\nPlasma: {plasma}\nEditor: {editor}")
     if args.gtk:
         install_gtk(both, args.mode, data)

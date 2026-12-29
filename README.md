@@ -101,6 +101,10 @@ It has every Material color by name, such as `primary` and `surface`, and the 16
 
 For example, `jq -r .primary ~/.local/share/kde-expressive/colors.json` prints the accent color.
 
+Under `colors` it also has the light and dark colors together in matugen's format, with the terminal colors as `color0` to `color15`.
+So `matugen json ~/.local/share/kde-expressive/colors.json` fills in your own matugen templates.
+[KDE Expressive Apps](https://github.com/AzuredBlue/kde-expressive-apps) uses it to theme other apps.
+
 ## Your own color
 
 ```sh

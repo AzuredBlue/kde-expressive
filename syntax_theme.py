@@ -57,9 +57,24 @@ def terminal(roles, name, tint):
 
 
 def shared(roles, tint):
-    """All colors as JSON, for other programs."""
+    """All colors for other programs."""
     colors = palette(roles, tint)
-    return json.dumps(dict(sorted(roles.items())) | {"terminal": [colors[role] for role in TERMINAL + TERMINAL_INTENSE]}) + "\n"
+    return dict(sorted(roles.items())) | {"terminal": [colors[role] for role in TERMINAL + TERMINAL_INTENSE]}
+
+
+def matugen(both, mode, source, image):
+    """The input for matugen json, with real light and dark values for each role."""
+    colors = {}
+    for variant, palette in both.items():
+        roles = dict(palette)
+        roles.update({f"color{i}": value for i, value in enumerate(roles.pop("terminal"))})
+        roles.update(surface_variant=roles["surface_container_highest"], surface_tint=roles["primary"],
+                     shadow="#000000", scrim="#000000", source_color="#" + source.lstrip("#"))
+        for key, value in roles.items():
+            colors.setdefault(key, {})[variant] = {"color": value}
+    for variants in colors.values():
+        variants["default"] = variants[mode]
+    return dict(colors=colors, mode=mode, is_dark_mode=mode == "dark", image=image)
 
 
 def build(roles, name, tint):
