@@ -8,9 +8,9 @@ restore() {
     local value
     value=$(previous "$2" "")
     if [[ -n $value ]]; then
-        kwriteconfig6 --file kdeglobals --group "$1" --key "$2" "$value"
+        kwriteconfig6 --file "${3:-kdeglobals}" --group "$1" --key "$2" "$value"
     else
-        kwriteconfig6 --file kdeglobals --group "$1" --key "$2" --delete
+        kwriteconfig6 --file "${3:-kdeglobals}" --group "$1" --key "$2" --delete
     fi
 }
 
@@ -47,7 +47,9 @@ if [[ $(kreadconfig6 --group KDE --key unionStyle) == kde-expressive ]]; then
         kwriteconfig6 --file kdeglobals --group KDE --key widgetStyle "$(previous widgetStyle Breeze)"
     fi
 fi
-kwriteconfig6 --file dolphinrc --group ColorEffects:Inactive --key ChangeSelectionColor --delete
+if [[ $(kreadconfig6 --file dolphinrc --group ColorEffects:Inactive --key ChangeSelectionColor) == false ]]; then
+    restore ColorEffects:Inactive ChangeSelectionColor dolphinrc
+fi
 titlebar=(--file kwinrc --group org.kde.kdecoration2)
 if [[ $(kreadconfig6 "${titlebar[@]}" --key theme) == kwin4_decoration_kde_expressive ]]; then
     kwriteconfig6 "${titlebar[@]}" --key library "$(previous library org.kde.breeze)"

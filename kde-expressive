@@ -284,6 +284,7 @@ theme=kwin4_decoration_kde_expressive
 # What uninstall.sh puts back: file, group, key and Plasma's default. The first key of a line tells if KDE Expressive is in use there.
 OWN = ("Expressive.profile", cursors.THEME, "ExpressiveDark", "ExpressiveLight", "kde-expressive", "kde-expressive-dark", "kde-expressive-light", "kwin4_decoration_kde_expressive")
 PREVIOUS = (
+    (("dolphinrc", "ColorEffects:Inactive", "ChangeSelectionColor", ""),),
     (("kdeglobals", "General", "ColorScheme", "BreezeLight"), ("kdeglobals", "General", "AccentColor", ""),
      ("kdeglobals", "General", "accentColorFromWallpaper", "")),
     (("kdeglobals", "KDE", "unionStyle", ""), ("kdeglobals", "KDE", "widgetStyle", "Breeze")),
@@ -305,6 +306,8 @@ def save_previous(data):
     for part in PREVIOUS:
         values = {key: subprocess.run(["kreadconfig6", "--file", config / file if "/" in file else file, "--group", group, "--key", key, "--default", default],
                                       check=True, stdout=subprocess.PIPE, text=True).stdout.rstrip("\n") for file, group, key, default in part}
+        if values.get("ChangeSelectionColor") == "false" and (data / "kde-expressive/previous").exists():
+            continue
         if next(iter(values.values())) in OWN:
             continue
         for key, value in values.items():

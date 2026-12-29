@@ -1,0 +1,32 @@
+#!/usr/bin/env bash
+# Exercise real KConfig files with stand-ins for the desktop.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+home=$(mktemp -d)
+trap 'rm -rf "$home"' EXIT
+export HOME=$home XDG_CONFIG_HOME=$home/.config XDG_DATA_HOME=$home/.local/share PATH=$home/bin:$PATH
+mkdir -p "$HOME/bin" "$XDG_CONFIG_HOME/gtk-4.0" "$XDG_DATA_HOME/kde-expressive"
+cat > "$HOME/bin/desktop" <<'STUB'
+#!/usr/bin/env bash
+echo "${0##*/} $*" >> "$HOME/calls"
+case ${0##*/} in
+    plasma-apply-colorscheme) kwriteconfig6 --group General --key ColorScheme "$1" ;;
+    plasma-apply-desktoptheme) kwriteconfig6 --file plasmarc --group Theme --key name "$1" ;;
+    busctl) echo '{"data":[{"Image":{"data":"file:///tmp/unused"},"wallpaperPlugin":{"data":"org.kde.slideshow"}}]}' | sed "s|/tmp/unused|$HOME/image.png|" ;;
+esac
+STUB
+chmod +x "$HOME/bin/desktop"
+for command in systemctl gdbus busctl plasma-apply-{colorscheme,desktoptheme,cursortheme}; do
+    ln -s desktop "$HOME/bin/$command"
+done
+magick -size 12x12 xc:red "$HOME/image.png"
+printf '[Choices]\ncursor=n\n' > "$XDG_DATA_HOME/kde-expressive/choices"
+printf '[General]\nColorScheme=Custom\nfont=Sans,11\nAccentColor=1,2,3\n[Icons]\nTheme=Papirus\n[KDE]\nwidgetStyle=Fusion\n' > "$XDG_CONFIG_HOME/kdeglobals"
+printf '[ColorEffects:Inactive]\nChangeSelectionColor=true\n' > "$XDG_CONFIG_HOME/dolphinrc"
+./install.sh light --yes
+./install.sh dark --yes
+./uninstall.sh
+grep -qx ChangeSelectionColor=true "$XDG_CONFIG_HOME/dolphinrc"
+for setting in ColorScheme=Custom font=Sans,11 AccentColor=1,2,3 Theme=Papirus widgetStyle=Fusion; do
+    grep -qx "$setting" "$XDG_CONFIG_HOME/kdeglobals"
+done
