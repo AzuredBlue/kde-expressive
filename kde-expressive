@@ -285,7 +285,9 @@ theme=kwin4_decoration_kde_expressive
 
 
 # What uninstall.sh puts back: file, group, key and Plasma's default. The first key of a line tells if KDE Expressive is in use there.
-OWN = ("Expressive.profile", cursors.THEME, "ExpressiveDark", "ExpressiveLight", "kde-expressive", "kde-expressive-dark", "kde-expressive-light", "kwin4_decoration_kde_expressive")
+MODES = {"ExpressiveDark": "dark", "ExpressiveLight": "light"}
+PENDING = {name + "Pending": mode for name, mode in MODES.items()}
+OWN = ("Expressive.profile", cursors.THEME, *MODES, *PENDING, "kde-expressive", "kde-expressive-dark", "kde-expressive-light", "kwin4_decoration_kde_expressive")
 PREVIOUS = (
     (("dolphinrc", "ColorEffects:Inactive", "ChangeSelectionColor", ""),),
     (("kdeglobals", "General", "ColorScheme", "BreezeLight"), ("kdeglobals", "General", "AccentColor", ""),
@@ -328,9 +330,11 @@ def apply(mode, gtk, splash, first, recolor=True):
     if recolor:
         # It reads every installed scheme, and would complain about mistakes in those of others.
         switch = ["env", "QT_LOGGING_RULES=default.critical=false", "plasma-apply-colorscheme"]
-        # Plasma ignores a scheme or theme that is already active, even when its file changed.
-        subprocess.run([*switch, "BreezeDark" if mode == "dark" else "BreezeLight"], stdout=subprocess.DEVNULL)
-        commands = [[*switch, name]]
+        # Plasma skips the current name even when its colors changed. Change just the
+        # key without notifying apps, so they see only the new palette.
+        if active_scheme() == name:
+            commands.append(["kwriteconfig6", "--file", "kdeglobals", "--group", "General", "--key", "ColorScheme", name + "Pending"])
+        commands.append([*switch, name])
     if first:
         # An accent color of the user would replace the one from the wallpaper.
         commands = [["kwriteconfig6", "--file", "kdeglobals", "--group", "General", "--key", key, "--delete"]
@@ -438,11 +442,9 @@ def wallpaper(mode):
     return str(image) if Path(image).is_file() else None
 
 
-def active_mode():
-    """The mode of the KDE Expressive colors in use, or None when another color scheme is active."""
-    scheme = subprocess.run(["kreadconfig6", "--group", "General", "--key", "ColorScheme"],
-                            check=True, stdout=subprocess.PIPE, text=True).stdout.strip()
-    return {"ExpressiveDark": "dark", "ExpressiveLight": "light"}.get(scheme)
+def active_scheme():
+    return subprocess.run(["kreadconfig6", "--group", "General", "--key", "ColorScheme"],
+                          check=True, stdout=subprocess.PIPE, text=True).stdout.strip()
 
 
 def units_folder():
@@ -544,13 +546,17 @@ def main():
     schemes = {mode: data / "color-schemes" / f"Expressive{mode.capitalize()}.colors" for mode in ("dark", "light")}
     # What the colors were made from. Saves --sync from making them again every minute.
     source = style / "source.txt"
+    interrupted = False
     for last_try in (False, True):
         if args.sync:
-            args.mode = active_mode()
+            current = active_scheme()
+            args.mode = MODES.get(current) or PENDING.get(current)
+            # A hard stop after changing the key left the old palette in use.
+            interrupted = current in PENDING
             args.image = wallpaper(args.mode)
         made_from = f"{args.mode} {args.type} {args.image} {Path(args.image).stat().st_mtime if args.image else args.color}"
         idle = args.sync and (not args.mode or not args.image)
-        if not idle and not (args.sync and all(scheme.exists() for scheme in schemes.values())
+        if not idle and not (args.sync and not interrupted and all(scheme.exists() for scheme in schemes.values())
                              and (data / "kde-expressive/colors.json").is_file()
                              and source.exists() and source.read_text() == made_from):
             break
@@ -571,14 +577,14 @@ def main():
     cookie = style / "contents/images/cookie.svg"
     css = roles_css() + f'\nbusyindicator {{\n    icon-name: "{cookie}";\n}}\n'
     colors = {mode: color_scheme(both, mode) for mode in schemes}
-    recolor = not scheme.exists() or scheme.read_text() != colors[args.mode]
+    recolor = interrupted or not scheme.exists() or scheme.read_text() != colors[args.mode]
     same = all(schemes[mode].exists() and schemes[mode].read_text() == colors[mode] for mode in schemes)
     shared = {mode: syntax_theme.shared(palette, tint) for mode, palette in both.items()}
     # Replaced in one step, so a watcher always reads a complete file.
     pending = data / "kde-expressive/colors.json.new"
     pending.write_text(json.dumps(shared[args.mode] | syntax_theme.matugen(shared, args.mode, color, args.image)) + "\n")
     pending.replace(pending.with_suffix(""))
-    if args.sync and same and source.exists() and source.read_text().startswith(args.mode + " "):
+    if args.sync and not interrupted and same and source.exists() and source.read_text().startswith(args.mode + " "):
         source.write_text(made_from)
         return print("The colors already match the wallpaper.")
     shutil.copytree(HERE / "style", style, dirs_exist_ok=True)
@@ -629,7 +635,7 @@ def main():
             sys.exit(f"Could not switch to KDE Expressive: {error}")
     elif not args.no_cursor:
         install_cursor(roles, args.mode)
-    if args.sync and (wallpaper(args.mode) != args.image or active_mode() != args.mode):
+    if args.sync and (wallpaper(args.mode) != args.image or active_scheme() != name):
         os.execv(HERE / "kde-expressive", sys.argv)  # it changed again meanwhile, which systemd does not report
     lock.close()
     if args.follow:

@@ -37,12 +37,20 @@ ln -s desktop "$HOME/bin/kwriteconfig6"
 if interrupt="library org.kde.kwin.aurorae" ./install.sh light --yes; then exit 1; fi
 rm "$HOME/bin/kwriteconfig6"
 ./install.sh light --yes
+# A hard stop while refreshing the active palette must not replace the saved scheme.
+kwriteconfig6 --group General --key ColorScheme ExpressiveLightPending
 ./install.sh dark --yes
+grep -qx ColorScheme=Custom "$XDG_DATA_HOME/kde-expressive/previous"
 # A stop between truncating the cache and writing its contents.
 stamp=$XDG_DATA_HOME/union/styles/kde-expressive/source.txt
 : > "$stamp"
 ./kde-expressive --sync --gtk --no-cursor
 grep -q '^dark ' "$stamp"
+# Even with a matching cache, finish a switch interrupted before Plasma read the new colors.
+kwriteconfig6 --group General --key ColorScheme ExpressiveDarkPending
+./kde-expressive --sync --gtk --no-cursor
+grep -qx ColorScheme=ExpressiveDark "$XDG_CONFIG_HOME/kdeglobals"
+if grep -q '^plasma-apply-colorscheme Breeze' "$HOME/calls"; then exit 1; fi
 # Two different wallpapers can give exactly the same colors.
 cp "$HOME/image.png" "$HOME/second.png"
 sed -i 's/image.png/second.png/' "$HOME/bin/desktop"
@@ -50,6 +58,7 @@ sed -i 's/image.png/second.png/' "$HOME/bin/desktop"
 python3 -c 'import json, sys; assert json.load(open(sys.argv[1]))["image"] == sys.argv[2]' \
     "$XDG_DATA_HOME/kde-expressive/colors.json" "$HOME/second.png"
 ln -s desktop "$HOME/bin/kwriteconfig6"
+kwriteconfig6 --group General --key ColorScheme ExpressiveDarkPending
 if interrupt="unionStyle --delete" ./uninstall.sh; then exit 1; fi
 rm "$HOME/bin/kwriteconfig6"
 ./uninstall.sh

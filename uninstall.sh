@@ -30,6 +30,7 @@ systemctl --user daemon-reload || true
 
 # Only switch away from the parts that still use KDE Expressive.
 scheme=$(kreadconfig6 --group General --key ColorScheme)
+if [[ $scheme == ExpressiveDarkPending || $scheme == ExpressiveLightPending ]]; then scheme=${scheme%Pending}; fi
 if [[ $scheme == ExpressiveDark || $scheme == ExpressiveLight ]]; then
     restore General AccentColor
     restore General accentColorFromWallpaper

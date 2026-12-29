@@ -39,7 +39,7 @@ if [[ -e $choices ]]; then first=; fi
 mode_given=$mode
 if [[ -z $mode ]]; then
     # Without a choice, an update keeps the mode in use.
-    [[ $(kreadconfig6 --group General --key ColorScheme) == ExpressiveLight ]] && mode=light || mode=dark
+    [[ $(kreadconfig6 --group General --key ColorScheme) == @(ExpressiveLight|ExpressiveLightPending) ]] && mode=light || mode=dark
 fi
 
 # Everything the first time. Later the last choices, without a cursor or icons that were replaced in System Settings since.
