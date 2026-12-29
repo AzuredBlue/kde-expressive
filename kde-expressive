@@ -234,7 +234,10 @@ def install_gtk(both, mode, data):
     if not any(b"kde-expressive.css" in line for line in lines):
         last_import = max((i for i, line in enumerate(lines) if line.startswith(b"@import") and line.endswith(b"\n")), default=-1)
         lines.insert(last_import + 1, b"@import 'kde-expressive.css';\n")
-        user_css.write_bytes(b"".join(lines))
+        try:
+            user_css.write_bytes(b"".join(lines))
+        except PermissionError:
+            print(f"Cannot add the GTK 4 import to {user_css}: permission denied.", file=sys.stderr)
     print(f"GTK:    {data / 'themes'}/Expressive*\n        {config / 'kde-expressive.css'}")
 
 
