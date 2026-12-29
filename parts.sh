@@ -44,7 +44,7 @@ undo_gtk() {
             || by_hand "Application Style, GNOME/GTK"
     fi
     if [[ -e $config/gtk-4.0/gtk.css ]]; then
-        sed -i --follow-symlinks "/@import 'kde-expressive.css';/d" "$config/gtk-4.0/gtk.css"
+        sed -i --follow-symlinks "/^@import 'kde-expressive[.]css';$/d" "$config/gtk-4.0/gtk.css"
     fi
     rm -rf "$data"/themes/Expressive{Dark,Light} "$config/gtk-4.0/kde-expressive.css"
 }

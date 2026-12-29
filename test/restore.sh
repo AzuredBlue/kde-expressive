@@ -23,6 +23,9 @@ magick -size 12x12 xc:red "$HOME/image.png"
 printf '[Choices]\ncursor=n\n' > "$XDG_DATA_HOME/kde-expressive/choices"
 printf '[General]\nColorScheme=Custom\nfont=Sans,11\nAccentColor=1,2,3\n[Icons]\nTheme=Papirus\n[KDE]\nwidgetStyle=Fusion\n' > "$XDG_CONFIG_HOME/kdeglobals"
 printf '[ColorEffects:Inactive]\nChangeSelectionColor=true\n' > "$XDG_CONFIG_HOME/dolphinrc"
+printf "@import \"base.css\";\r\n/* custom */" > "$HOME/original"
+cp "$HOME/original" "$HOME/style"
+ln -s "$HOME/style" "$XDG_CONFIG_HOME/gtk-4.0/gtk.css"
 ./install.sh light --yes
 ./install.sh dark --yes
 ./uninstall.sh
@@ -30,3 +33,4 @@ grep -qx ChangeSelectionColor=true "$XDG_CONFIG_HOME/dolphinrc"
 for setting in ColorScheme=Custom font=Sans,11 AccentColor=1,2,3 Theme=Papirus widgetStyle=Fusion; do
     grep -qx "$setting" "$XDG_CONFIG_HOME/kdeglobals"
 done
+cmp "$HOME/original" "$HOME/style"
