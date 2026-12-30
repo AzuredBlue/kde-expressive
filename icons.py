@@ -119,6 +119,39 @@ SETTINGS = {
     "preferences-system-users": "group",
     "system-run": "play_circle",
     "preferences-system-login": "login",
+    "preferences-desktop-icons": "category",
+    "preferences-desktop-effects": "auto_awesome",
+    "preferences-desktop-color": "format_color_fill",
+    "preferences-desktop-cursors": "arrow_selector_tool",
+    "preferences-desktop-plasma-theme": "widgets",
+    "preferences-desktop-theme-windowdecorations": "web_asset",
+    "preferences-desktop-theme-applications": "style",
+    "preferences-desktop-display-randr": "monitor",
+    "preferences-desktop-keyboard-shortcut": "shift",
+    "preferences-desktop-filetype-association": "file_present",
+    "preferences-desktop-font-installer": "font_download",
+    "preferences-desktop-gaming": "sports_esports",
+    "preferences-desktop-baloo": "find_in_page",
+    "preferences-desktop-thunderbolt": "bolt",
+    "preferences-desktop-tablet": "draw",
+    "preferences-desktop-touchpad": "touchpad_mouse",
+    "preferences-desktop-gestures-touch": "swipe",
+    "preferences-desktop-gestures-screenedges": "fit_screen",
+    "preferences-desktop-virtual": "view_carousel",
+    "preferences-security-firewall": "security",
+    "preferences-system-windows-actions": "select_window",
+    "preferences-system-tabbox": "stacks",
+    "preferences-system-network-proxy": "alt_route",
+    "preferences-system-network-connection": "router",
+    "preferences-system-session-services": "settings_applications",
+    "preferences-web-browser-shortcuts": "travel_explore",
+    "preferences-desktop-user": "person",
+    "preferences-desktop-peripherals": "devices",
+    "preferences-desktop-multimedia": "video_library",
+    "applications-all": "apps",
+    "input-keyboard-virtual": "keyboard_alt",
+    "plasma-search": "manage_search",
+    "krunner": "search",
 }
 APPS = {"preferences-system": "settings", "kate": "edit_note", "utilities-terminal": "terminal"}
 ACTIONS = {
@@ -402,7 +435,7 @@ def base():
 
 
 def keep_specific(underneath, names, drawn):
-    """KDE tries preferences-system-network before preferences-system-network-proxy underneath.
+    """KDE tries preferences-system-bluetooth before preferences-system-bluetooth-inactive underneath.
     Link the longer names here so they keep their original pictures, including status variants.
     """
     prefixes = tuple(name + "-" for name in names)

@@ -12,8 +12,8 @@ with tempfile.TemporaryDirectory() as home:
     base = data / "icons/Test"
     (base / "22").mkdir(parents=True)
     (base / "index.theme").write_text("[Icon Theme]\nDirectories=22\n[22]\nSize=22\n")
-    proxy = base / "22/preferences-system-network-proxy.svg"
-    proxy.write_text("original")
+    inactive = base / "22/preferences-system-bluetooth-inactive-symbolic.svg"
+    inactive.write_text("original")
     theme = data / "icons/kde-expressive"
     with patch.dict(os.environ, HOME=home, XDG_DATA_HOME=home, XDG_DATA_DIRS=home), patch("subprocess.run") as run:
         run.return_value.stdout = "Test"
@@ -24,6 +24,8 @@ with tempfile.TemporaryDirectory() as home:
             for folder in ("small", "places"):
                 icons = theme / folder
                 assert (icons / "preferences-system-network.svg").exists() == (part == "interface")
+                assert (icons / "preferences-desktop-icons.svg").exists() == (part == "interface")
+                assert (icons / "preferences-desktop-effects.svg").exists() == (part == "interface")
                 assert (icons / "folder.svg").exists() == (part == "folders")
                 assert (icons / "kate.svg").exists() == (part == "interface")
                 assert (icons / "edit-copy.svg").exists() == (part == "interface")
@@ -32,7 +34,7 @@ with tempfile.TemporaryDirectory() as home:
                 if part == "interface":
                     rename = (icons / "edit-rename.svg").read_text()
                     assert float(re.search(r"scale\(([0-9.]+)", rename)[1]) > 0.5
-                    assert (icons / proxy.name).samefile(proxy)
+                    assert (icons / inactive.name).samefile(inactive)
                 else:
-                    assert not (icons / proxy.name).exists()
-    assert proxy.read_text() == "original"
+                    assert not (icons / inactive.name).exists()
+    assert inactive.read_text() == "original"
