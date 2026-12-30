@@ -1,3 +1,11 @@
+KCalcDisplayFrame {
+    background-color: palette(base);
+    border: none;
+    border-radius: 18px;
+    margin: 4px 8px 0;
+    padding: 10px 4px;
+}
+
 /* Leave the operation keys on Union's tonal fill. KCalc paints its own
    legends, so a solid highlight behind the equals sign loses contrast. */
 QPushButton[objectName="pb0"], QPushButton[objectName="pb1"], QPushButton[objectName="pb2"], QPushButton[objectName="pb3"],
