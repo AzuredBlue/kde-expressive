@@ -15,3 +15,15 @@ KFilePlacesView {
 DolphinStatusBar KSqueezedTextLabel {
     margin-right: -4px;
 }
+
+/* The page delegate always uses highlighted text, even on an unfocused tonal row.
+   Keep the label and folder readable when the keyboard moves into the list. */
+KDEPrivate--KPageListView {
+    selection-color: palette(text);
+}
+
+KDEPrivate--KPageListView::item:selected:focus {
+    background-color: palette(midlight);
+    border: 2px solid palette(highlight);
+    border-radius: 12px;
+}
