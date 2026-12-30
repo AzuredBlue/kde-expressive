@@ -245,9 +245,9 @@ def picture(size, *parts):
     return f'<svg xmlns="http://www.w3.org/2000/svg" width="{size}" height="{size}">\n {STYLE}\n {"".join(parts)}\n</svg>\n'
 
 
-def line(name, color="Text", stroke=24):
+def line(name, color="Text", size=20, stroke=24):
     """The small icon in menus, lists and sidebars: only the symbol."""
-    return picture(22, symbol(name, color, 20, 11, stroke))
+    return picture(22, symbol(name, color, size, 11, stroke))
 
 
 def shape(path, name, color, on, size=34):
@@ -368,7 +368,7 @@ def draw(parts, light):
             small[name] = shape(circle, sign, "Highlight", "Background", 40)
             large[name] = shape(circle, sign, "Highlight", "Background")
         for name, sign in ACTIONS.items():
-            small[name] = large[name] = line(sign, stroke=0)
+            small[name] = large[name] = line(sign, size=22, stroke=12)
     return small, large
 
 
