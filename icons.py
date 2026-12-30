@@ -231,9 +231,14 @@ def wavy(waves, depth):
 
 def symbol(name, color, size, middle, stroke=24):
     """One of Google's symbols, a little bolder by default."""
-    path = re.search(r' d="([^"]+)"', (HERE / f"material/symbols/{name}.svg").read_text())[1]
-    return (f'<path class="ColorScheme-{color}" fill="currentColor" stroke="currentColor" stroke-width="{stroke}" stroke-linejoin="round" '
-            f'transform="translate({middle - size / 2:g} {middle + size / 2:g}) scale({size / 960:.5f})" d="{path}"/>')
+    svg = (HERE / f"material/symbols/{name}.svg").read_text()
+    path = re.search(r' d="([^"]+)"', svg)[1]
+    # Some of Google's 24px symbols use pixels directly, others a 960-unit grid with a negative origin.
+    grid = 960 if 'viewBox="0 -960 960 960"' in svg else 24
+    top = middle + size / 2 if grid == 960 else middle - size / 2
+    stroke = stroke * grid / 960
+    return (f'<path class="ColorScheme-{color}" fill="currentColor" stroke="currentColor" stroke-width="{stroke:g}" stroke-linejoin="round" '
+            f'transform="translate({middle - size / 2:g} {top:g}) scale({size / grid:.5f})" d="{path}"/>')
 
 
 def picture(size, *parts):

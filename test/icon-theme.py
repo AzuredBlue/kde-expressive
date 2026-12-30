@@ -1,5 +1,6 @@
 """Check the overlay in a temporary icon theme without changing the desktop."""
 import os
+import re
 import runpy
 import sys
 import tempfile
@@ -29,6 +30,8 @@ with tempfile.TemporaryDirectory() as home:
                 assert not (icons / "audio-volume-high.svg").exists()
                 assert not (icons / "view-split-left-right.svg").exists()
                 if part == "interface":
+                    rename = (icons / "edit-rename.svg").read_text()
+                    assert float(re.search(r"scale\(([0-9.]+)", rename)[1]) > 0.5
                     assert (icons / proxy.name).samefile(proxy)
                 else:
                     assert not (icons / proxy.name).exists()
