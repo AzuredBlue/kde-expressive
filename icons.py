@@ -121,6 +121,59 @@ SETTINGS = {
     "preferences-system-login": "login",
 }
 APPS = {"preferences-system": "settings", "kate": "edit_note", "utilities-terminal": "terminal"}
+ACTIONS = {
+    "application-menu": "menu",
+    "show-menu": "menu",
+    "open-menu-symbolic": "menu",
+    "application-exit": "exit_to_app",
+    "document-open-recent": "history",
+    "document-open-folder": "folder",
+    "document-new": "note_add",
+    "document-open": "folder_open",
+    "document-save": "save",
+    "document-save-as": "save_as",
+    "document-print": "print",
+    "document-properties": "info",
+    "document-close": "tab_close",
+    "edit-copy": "content_copy",
+    "edit-cut": "content_cut",
+    "edit-paste": "content_paste",
+    "edit-undo": "undo",
+    "edit-redo": "redo",
+    "edit-find": "search",
+    "search": "search",
+    "edit-find-replace": "find_replace",
+    "edit-select-all": "select_all",
+    "edit-delete": "delete_forever",
+    "edit-rename": "drive_file_rename_outline",
+    "edit-duplicate": "file_copy",
+    "go-previous": "arrow_back",
+    "go-next": "arrow_forward",
+    "go-up": "arrow_upward",
+    "go-home": "home",
+    "view-list-icons": "grid_view",
+    "view-list-details": "view_list",
+    "view-list-tree": "account_tree",
+    "view-split-left-right": "vertical_split",
+    "view-split-top-bottom": "horizontal_split",
+    "view-refresh": "refresh",
+    "view-hidden": "visibility_off",
+    "view-visible": "visibility",
+    "view-filter": "filter_alt",
+    "view-sort": "sort",
+    "zoom-in": "zoom_in",
+    "zoom-out": "zoom_out",
+    "tab-new": "new_window",
+    "tab-close": "close",
+    "window-close": "close",
+    "dialog-close": "close",
+    "window-new": "open_in_new",
+    "configure": "settings",
+    "dialog-ok": "check",
+    "dialog-ok-apply": "check",
+    "folder-new": "create_new_folder",
+    "klipper-symbolic": "content_paste",
+}
 PARTS = ("folders", "power", "files", "drives", "messages", "interface")
 # The colors that Dolphin offers for a folder. KDE would show the plain folder for any "folder-..." missing here.
 COLORS = {
@@ -178,10 +231,10 @@ def wavy(waves, depth):
     return "M" + "L".join(points) + "Z"
 
 
-def symbol(name, color, size, middle):
-    """One of Google's symbols, a little bolder than they draw it."""
+def symbol(name, color, size, middle, stroke=24):
+    """One of Google's symbols, a little bolder by default."""
     path = re.search(r' d="([^"]+)"', (HERE / f"material/symbols/{name}.svg").read_text())[1]
-    return (f'<path class="ColorScheme-{color}" fill="currentColor" stroke="currentColor" stroke-width="24" stroke-linejoin="round" '
+    return (f'<path class="ColorScheme-{color}" fill="currentColor" stroke="currentColor" stroke-width="{stroke}" stroke-linejoin="round" '
             f'transform="translate({middle - size / 2:g} {middle + size / 2:g}) scale({size / 960:.5f})" d="{path}"/>')
 
 
@@ -189,9 +242,9 @@ def picture(size, *parts):
     return f'<svg xmlns="http://www.w3.org/2000/svg" width="{size}" height="{size}">\n {STYLE}\n {"".join(parts)}\n</svg>\n'
 
 
-def line(name, color="Text"):
+def line(name, color="Text", stroke=24):
     """The small icon in menus, lists and sidebars: only the symbol."""
-    return picture(22, symbol(name, color, 20, 11))
+    return picture(22, symbol(name, color, 20, 11, stroke))
 
 
 def shape(path, name, color, on, size=34):
@@ -311,6 +364,8 @@ def draw(parts, light):
         for name, sign in APPS.items():
             small[name] = shape(circle, sign, "Highlight", "Background", 40)
             large[name] = shape(circle, sign, "Highlight", "Background")
+        for name, sign in ACTIONS.items():
+            small[name] = large[name] = line(sign, stroke=0)
     return small, large
 
 
@@ -408,7 +463,7 @@ def main():
         for name, content in icons.items():
             (theme / folder / f"{name}.svg").write_text(content)
     if "interface" in args.only:
-        keep_specific(underneath, SETTINGS | APPS, set(small) | set(large))
+        keep_specific(underneath, SETTINGS | APPS | ACTIONS, set(small) | set(large))
     (theme / "index.theme").write_text(f"""[Icon Theme]
 Name=Expressive
 Comment=Material icons in the color of the wallpaper, on top of {inherits}

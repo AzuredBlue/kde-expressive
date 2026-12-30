@@ -25,6 +25,8 @@ with tempfile.TemporaryDirectory() as home:
                 assert (icons / "preferences-system-network.svg").exists() == (part == "interface")
                 assert (icons / "folder.svg").exists() == (part == "folders")
                 assert (icons / "kate.svg").exists() == (part == "interface")
+                assert (icons / "edit-copy.svg").exists() == (part == "interface")
+                assert not (icons / "audio-volume-high.svg").exists()
                 if part == "interface":
                     assert (icons / proxy.name).samefile(proxy)
                 else:

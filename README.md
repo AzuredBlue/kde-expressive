@@ -88,7 +88,8 @@ Apps that load the cursor themselves, such as older GTK and X11 apps, show new c
 ```
 
 Folders, files, drives, messages and the power buttons become Material icons in the wallpaper's color.
-Interface icons cover System Settings categories and the launchers for System Settings, Kate and Konsole.
+Interface icons cover System Settings categories, common toolbar and menu actions, the clipboard in the tray,
+and the launchers for System Settings, Kate and Konsole. Battery, sound and network status keep their original icons.
 On an existing install, turn them on in the installer.
 All other icons still come from the set underneath. It can be any icon theme, and its own files stay as they are.
 
