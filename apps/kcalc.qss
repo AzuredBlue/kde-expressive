@@ -6,19 +6,24 @@ KCalcDisplayFrame {
     padding: 10px 4px;
 }
 
+/* Five 28px rows plus spacing keep the 14px corners round at small font sizes. */
+QWidget#numericPad {
+    min-height: 160px;
+}
+
 /* Leave the operation keys on Union's tonal fill. KCalc paints its own
    legends, so a solid highlight behind the equals sign loses contrast. */
 QPushButton[objectName="pb0"], QPushButton[objectName="pb1"], QPushButton[objectName="pb2"], QPushButton[objectName="pb3"],
 QPushButton[objectName="pb4"], QPushButton[objectName="pb5"], QPushButton[objectName="pb6"], QPushButton[objectName="pb7"],
 QPushButton[objectName="pb8"], QPushButton[objectName="pb9"], QPushButton[objectName="pbPeriod"], QPushButton[objectName="pbEqual"] {
     border: 2px solid transparent;
-    border-radius: 12px;
+    border-radius: 14px;
     background-color: palette(base);
 }
 
 QPushButton[objectName="pbEqual"] {
     border: 3px solid palette(highlight);
-    border-radius: 24px;
+    border-radius: 18px;
     background-color: palette(alternate-base);
 }
 
@@ -41,16 +46,16 @@ QPushButton[objectName="pb0"]:pressed, QPushButton[objectName="pb1"]:pressed, QP
 QPushButton[objectName="pb4"]:pressed, QPushButton[objectName="pb5"]:pressed, QPushButton[objectName="pb6"]:pressed, QPushButton[objectName="pb7"]:pressed,
 QPushButton[objectName="pb8"]:pressed, QPushButton[objectName="pb9"]:pressed, QPushButton[objectName="pbPeriod"]:pressed {
     background-color: palette(light);
-    border-radius: 8px;
+    border-radius: 10px;
 }
 
 QPushButton[objectName="pbEqual"]:focus {
     border: 5px solid palette(text);
-    border-radius: 24px;
+    border-radius: 18px;
 }
 
 QPushButton[objectName="pbEqual"]:pressed,
 QPushButton[objectName="pbEqual"]:focus:pressed {
     background-color: palette(light);
-    border-radius: 18px;
+    border-radius: 14px;
 }
