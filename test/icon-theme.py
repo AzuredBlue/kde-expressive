@@ -28,6 +28,8 @@ with tempfile.TemporaryDirectory() as home:
                 assert (icons / "preferences-desktop-effects.svg").exists() == (part == "interface")
                 assert (icons / "folder.svg").exists() == (part == "folders")
                 assert (icons / "kate.svg").exists() == (part == "interface")
+                assert (icons / "accessories-calculator.svg").exists() == (part == "interface")
+                assert not (icons / "firefox.svg").exists()
                 assert (icons / "edit-copy.svg").exists() == (part == "interface")
                 assert not (icons / "audio-volume-high.svg").exists()
                 assert not (icons / "view-split-left-right.svg").exists()

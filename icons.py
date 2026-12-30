@@ -153,7 +153,24 @@ SETTINGS = {
     "plasma-search": "manage_search",
     "krunner": "search",
 }
-APPS = {"preferences-system": "settings", "kate": "edit_note", "utilities-terminal": "terminal"}
+APPS = {
+    "preferences-system": "settings",
+    "kate": "edit_note",
+    "utilities-terminal": "terminal",
+    "accessories-calculator": "calculate",
+    "ark": "folder_zip",
+    "spectacle": "screenshot_region",
+    "gwenview": "photo_library",
+    "okular": "menu_book",
+    "filelight": "pie_chart",
+    "utilities-system-monitor": "monitoring",
+    "kwrite": "description",
+    "kolourpaint": "brush",
+    "partitionmanager": "storage",
+    "kmenuedit": "edit_square",
+    "kfontview": "font_download",
+    "hwinfo": "memory",
+}
 ACTIONS = {
     "application-menu": "menu",
     "show-menu": "menu",
