@@ -163,7 +163,6 @@ APPS = {
     "gwenview": "photo_library",
     "okular": "menu_book",
     "filelight": "pie_chart",
-    "utilities-system-monitor": "monitoring",
     "kwrite": "description",
     "kolourpaint": "brush",
     "partitionmanager": "storage",
