@@ -154,8 +154,6 @@ ACTIONS = {
     "view-list-icons": "grid_view",
     "view-list-details": "view_list",
     "view-list-tree": "account_tree",
-    "view-split-left-right": "vertical_split",
-    "view-split-top-bottom": "horizontal_split",
     "view-refresh": "refresh",
     "view-hidden": "visibility_off",
     "view-visible": "visibility",
