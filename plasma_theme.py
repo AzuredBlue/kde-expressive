@@ -22,11 +22,12 @@ class Svg:
     def _path(self, name, d, x, y, attributes):
         self.parts.append(f'<path id="{name}" transform="translate({x} {y})" d="{d}" {attributes}/>')
 
-    def frame(self, prefix, radius, color, opacity=1.0, margin=None, solid=False, gap=0, flat_right=False):
+    def frame(self, prefix, radius, color, opacity=1.0, margin=None, solid=False, gap=0, flat_right=False, pad=0):
         """A filled rounded rectangle. Opacity 0 keeps the frame but draws nothing visible.
 
         A solid frame is painted on the background color, so that its corners can overlap when Plasma draws it very small.
         A gap keeps the shape that far away from the left and right ends.
+        Padding keeps the shape that far away from all four edges.
         A flat right end is 1 px wide, so that it cannot cover the round left corners of a very short frame.
         """
         p = f"{prefix}-" if prefix else ""
@@ -43,7 +44,14 @@ class Svg:
             for name, high in (("topright", r), ("right", c), ("bottomright", r)):
                 pieces[name] = (*pieces[name][:2], f"M0 0H1V{high}H0Z")
         for name, (x, y, d) in pieces.items():
-            if gap and name != "center" and name not in ("top", "bottom"):
+            if pad and name != "center":
+                wide = r + pad if "left" in name or "right" in name else c
+                high = r + pad if "top" in name or "bottom" in name else c
+                left, top = pad if "left" in name else 0, pad if "top" in name else 0
+                self.parts.append(f'<g id="{p + name}" transform="translate({x + pad - left} {y + pad - top + self.y})">'
+                                  f'<path d="M0 0H{wide}V{high}H0Z" style="fill:#000;fill-opacity:0"/>'
+                                  f'<path d="{d}" transform="translate({left} {top})" {look}/></g>')
+            elif gap and name != "center" and name not in ("top", "bottom"):
                 left = "left" in name
                 high = c if name in ("left", "right") else r
                 self.parts.append(f'<g id="{p + name}" transform="translate({x if left else x + gap} {y + self.y})">'
@@ -53,10 +61,10 @@ class Svg:
                 self.parts.append(f'<g id="{p + name}" transform="translate({x} {y + self.y})">'
                                   f'<path d="{d}" class="ColorScheme-Background" style="fill:currentColor"/><path d="{d}" {look}/></g>')
             else:
-                self._path(p + name, d, x, y + self.y, look)
+                self._path(p + name, d, x + pad, y + pad + self.y, look)
         if margin is not None:
             self.hints(p + "hint", "margin", margin)
-        self.y += 2 * r + c + 4
+        self.y += 2 * (r + pad) + c + 4
 
     def ring(self, prefix, radius, color, width=2):
         """A focus outline: the frame's edge without its inside."""
@@ -210,8 +218,10 @@ def list_item():
 def button():
     svg = Svg()
     svg.frame("normal", 14, "Highlight", 0.3, margin=(6, 10), solid=True)  # also the box of check boxes
-    for prefix, radius, color, opacity in (("toolbutton-hover", 14, "Highlight", 0.12), ("toolbutton-pressed", 8, "Highlight", 0.24)):
-        svg.frame(prefix, radius, color, opacity, margin=(6, 10))
+    # Notifications put these in the very corner of the pop-up. The padding keeps them inside its round corner.
+    # Radius and padding together stay within 14, half of the smallest button, so that the corners do not overlap.
+    for prefix, radius, opacity, pad in (("toolbutton-hover", 9, 0.12, 5), ("toolbutton-pressed", 8, 0.24, 6)):
+        svg.frame(prefix, radius, "Highlight", opacity, margin=(6, 10), pad=pad)
     # Solid and stronger than the normal shape, which Plasma leaves visible below it.
     svg.frame("pressed", 8, "Highlight", 0.45, margin=(6, 10), solid=True)
     svg.frame("hover", 14, "Highlight", 0.12, margin=OVERLAY)
