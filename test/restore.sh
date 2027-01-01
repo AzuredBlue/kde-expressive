@@ -4,7 +4,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 home=$(mktemp -d)
 trap 'rm -rf "$home"' EXIT
-export HOME=$home XDG_CONFIG_HOME=$home/.config XDG_DATA_HOME=$home/.local/share PATH=$home/bin:$PATH
+export HOME=$home XDG_CACHE_HOME=$home/cache XDG_CONFIG_HOME=$home/.config XDG_DATA_HOME=$home/.local/share PATH=$home/bin:$PATH
 mkdir -p "$HOME/bin" "$XDG_CONFIG_HOME/gtk-4.0" "$XDG_DATA_HOME/kde-expressive"
 cat > "$HOME/bin/desktop" <<'STUB'
 #!/usr/bin/env bash
@@ -15,13 +15,19 @@ case ${0##*/} in
         if [[ -n $interrupt && $* == *"$interrupt"* ]]; then kill -TERM "$PPID"; fi ;;
     plasma-apply-colorscheme) kwriteconfig6 --group General --key ColorScheme "$1" ;;
     plasma-apply-desktoptheme) kwriteconfig6 --file plasmarc --group Theme --key name "$1" ;;
+    kscreen-doctor) echo '{"outputs":[{"enabled":true,"priority":2,"scale":1,"size":{"width":1080,"height":1920}},{"enabled":true,"priority":1,"scale":1,"size":{"width":1920,"height":1080}}]}' ;;
     busctl)
         if [[ -f $HOME/restarting ]]; then rm "$HOME/restarting"; exit 1; fi
+        if [[ $* == *ListActivities ]]; then echo '{"data":[["one"]]}'; exit; fi
+        if [[ -f $HOME/bing ]]; then
+            echo '{"data":[{"Provider":{"data":"bing"},"wallpaperPlugin":{"data":"org.kde.potd"}}]}'
+            exit
+        fi
         echo '{"data":[{"Image":{"data":"file:///tmp/unused"},"wallpaperPlugin":{"data":"org.kde.slideshow"}}]}' | sed "s|/tmp/unused|$HOME/image.png|" ;;
 esac
 STUB
 chmod +x "$HOME/bin/desktop"
-for command in systemctl gdbus busctl plasma-apply-{colorscheme,desktoptheme,cursortheme}; do
+for command in systemctl gdbus busctl kscreen-doctor plasma-apply-{colorscheme,desktoptheme,cursortheme}; do
     ln -s desktop "$HOME/bin/$command"
 done
 magick -size 12x12 xc:red "$HOME/image.png"
@@ -42,7 +48,32 @@ rm "$HOME/bin/kwriteconfig6"
 grep -Fxq "@import 'kde-expressive.css';" "$HOME/style"
 # A hard stop while refreshing the active palette must not replace the saved scheme.
 kwriteconfig6 --group General --key ColorScheme ExpressiveLightPending
+# Picture of the Day reports a provider instead of an Image URL.
+touch "$HOME/bing"
+cache=$XDG_CACHE_HOME/plasma_engine_potd
+mkdir -p "$cache"
+cp "$HOME/image.png" "$cache/apod"
+echo '{}' > "$cache/apod.json"
+# Without the details next to it, Plasma is still writing the picture.
+echo partial > "$cache/bing:1920:1080"
+if ./kde-expressive --follow --apply 2>"$HOME/error"; then exit 1; fi
+grep -q 'Picture of the Day is not cached' "$HOME/error"
+magick "$HOME/image.png" "jpg:$cache/bing:1920:1080"
+echo '{}' > "$cache/bing:1920:1080.json"
+# A second screen that stands upright gets a picture of its own, here a newer one.
+magick -size 12x12 xc:green "jpg:$cache/bing:1080:1920"
+echo '{}' > "$cache/bing:1080:1920.json"
+touch -d '+1 minute' "$cache/bing:1080:1920"
 ./install.sh dark --yes
+grep -Fq "$cache/bing:1920:1080 " "$XDG_DATA_HOME/union/styles/kde-expressive/source.txt"
+: > "$HOME/calls"
+magick -size 12x12 xc:blue "jpg:$cache/bing:1920:1080"
+./kde-expressive --sync --gtk --no-cursor
+# The downloads are watched, so the check every minute is not needed.
+grep -q '^PathChanged=%C/plasma_engine_potd$' "$XDG_CONFIG_HOME/systemd/user/kde-expressive.path"
+if grep -qx 'systemctl --user start kde-expressive.timer' "$HOME/calls"; then exit 1; fi
+grep -q '^plasma-apply-colorscheme ExpressiveDark' "$HOME/calls"
+rm "$HOME/bing"
 grep -qx ColorScheme=Custom "$XDG_DATA_HOME/kde-expressive/previous"
 # A stop between truncating the cache and writing its contents.
 stamp=$XDG_DATA_HOME/union/styles/kde-expressive/source.txt

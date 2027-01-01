@@ -441,12 +441,39 @@ def is_night():
     return not any(morning <= now < evening for _, morning, _, evening, _ in days["data"])
 
 
+def bing_size():
+    """The size of picture that Plasma asks Bing for on the main screen, by the rules in the main.qml of org.kde.potd."""
+    screens = run_json("kscreen-doctor", "--json")["outputs"]
+    screen = min((screen for screen in screens if screen["enabled"] and screen["priority"]), key=lambda screen: screen["priority"])
+    # Plasma multiplies the rounded size back, so 1920 pixels can become a bit more.
+    width, height = (round(screen["size"][side] / screen["scale"]) * screen["scale"] for side in ("width", "height"))
+    return "1080:1920" if height > width else "3840:2160" if width > 1920 or height > 1080 else "1920:1080"
+
+
+def picture_of_the_day(provider):
+    """The picture that Plasma last downloaded from this provider, or None when there is none yet."""
+    cache = Path(os.environ.get("XDG_CACHE_HOME") or Path.home() / ".cache") / "plasma_engine_potd"
+    # Plasma writes the details next to a picture once it is complete.
+    images = [file for file in cache.glob(f"{provider}:*:*" if provider == "bing" else provider) if Path(f"{file}.json").is_file()]
+    if len(images) > 1:  # Bing crops its picture for every shape of screen, which can change its color
+        size = bing_size()
+        images = [file for file in images if file.name == f"bing:{size}"] or images
+    return str(max(images, key=lambda file: file.stat().st_mtime)) if images else None
+
+
 def wallpaper(mode, sync=True):
     """The picture on the main screen, or None when the desktop does not show one.
 
     Some wallpapers have a second picture for the dark. Plasma shows it in dark mode, unless the end of the address says when.
     """
-    image, _, variant = re.fullmatch("(.*?)(#(day-night|dark|light))?", desktop(sync).get("Image", "")).groups()
+    settings = desktop(sync)
+    if settings.get("wallpaperPlugin") == "org.kde.potd":
+        image = picture_of_the_day(settings.get("Provider", "apod"))
+        if image or sync:
+            return image
+        sys.exit("Picture of the Day is not cached yet. Wait for Plasma to download it and try again.")
+
+    image, _, variant = re.fullmatch("(.*?)(#(day-night|dark|light))?", settings.get("Image", "")).groups()
     if image.startswith("file://"):
         image = unquote(image[len("file://"):])
     elif image and "/" not in image:  # only the name of an installed wallpaper
@@ -479,8 +506,9 @@ def followed_type():
 def follow(args):
     """Run --sync whenever Plasma saves its desktop settings, which hold the wallpaper, or its colors, which hold the mode.
 
-    Plasma does not save them when a slideshow, another activity or nightfall shows a new picture. The timer looks for
-    those every minute. It starts with the session, and --sync stops it when there are none.
+    The folder where Plasma downloads the picture of the day counts too. Plasma saves nothing when a slideshow, another
+    activity or nightfall shows a new picture. The timer looks for those every minute. It starts with the session, and
+    --sync stops it when there are none.
     """
     units = units_folder()
     units.mkdir(parents=True, exist_ok=True)
@@ -503,6 +531,7 @@ Description=Watch for a new wallpaper or a switch between light and dark
 [Path]
 PathChanged=%E/plasma-org.kde.plasma.desktop-appletsrc
 PathChanged=%E/kdeglobals
+PathChanged=%C/plasma_engine_potd
 
 [Install]
 WantedBy=default.target
@@ -572,7 +601,8 @@ def main():
             # A hard stop after changing the key left the old palette in use.
             interrupted = current in PENDING
             args.image = wallpaper(args.mode)
-        made_from = f"{args.mode} {args.type} {args.image} {Path(args.image).stat().st_mtime if args.image else args.color}"
+        modified = Path(args.image).stat().st_mtime if args.image else args.color
+        made_from = f"{args.mode} {args.type} {args.image} {modified}"
         idle = args.sync and (not args.mode or not args.image)
         if not idle and not (args.sync and not interrupted and all(scheme.exists() for scheme in schemes.values())
                              and (data / "kde-expressive/colors.json").is_file()
@@ -663,7 +693,7 @@ def main():
             sys.exit(f"Could not switch to KDE Expressive: {error}")
     elif not args.no_cursor:
         install_cursor(roles, args.mode)
-    if args.sync and (wallpaper(args.mode) != args.image or active_scheme() != name):
+    if args.sync and (wallpaper(args.mode) != args.image or Path(args.image).stat().st_mtime != modified or active_scheme() != name):
         os.execv(HERE / "kde-expressive", sys.argv)  # it changed again meanwhile, which systemd does not report
     lock.close()
     if args.follow:
